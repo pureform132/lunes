@@ -1,0 +1,10 @@
+{
+  "name": "L.U.N.E.S 128",
+  "description": "Asistente de IA con voz y modo Live",
+  "requestFramePermissions": [
+    "microphone",
+    "display-capture",
+    "camera"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
