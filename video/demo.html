@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LUNES — video README</title>
+<style>
+  @font-face { font-family:'VT323'; src:url('fonts/vt323-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Press Start 2P'; src:url('fonts/press-start-2p-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Inter Tight'; font-weight:700; src:url('fonts/inter-tight-latin-700-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Inter Tight'; font-weight:900; src:url('fonts/inter-tight-latin-900-normal.woff2') format('woff2'); }
+  @font-face { font-family:'JetBrains Mono'; font-weight:400; src:url('fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family:'JetBrains Mono'; font-weight:700; src:url('fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Instrument Serif'; font-style:italic; src:url('fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; font-family:'JetBrains Mono',monospace; }
+  #stage { position:absolute; left:0; top:0; width:1920px; height:1080px; background:#0B0B10; overflow:hidden; transform-origin:0 0; }
+  .layer { position:absolute; inset:0; }
+  /* ---------- HUD ---------- */
+  #hud { pointer-events:none; z-index:60; }
+  .corner { position:absolute; width:44px; height:44px; border-color:rgba(245,239,224,.5); border-style:solid; border-width:0; }
+  .c-tl { left:22px; top:22px; border-top-width:3px; border-left-width:3px; }
+  .c-tr { right:22px; top:22px; border-top-width:3px; border-right-width:3px; }
+  .c-bl { left:22px; bottom:22px; border-bottom-width:3px; border-left-width:3px; }
+  .c-br { right:22px; bottom:22px; border-bottom-width:3px; border-right-width:3px; }
+  #hudScene { position:absolute; right:78px; top:30px; font-size:15px; letter-spacing:3px; color:rgba(245,239,224,.55); }
+  #hudLabel { position:absolute; left:78px; bottom:30px; font-size:15px; letter-spacing:4px; color:rgba(245,239,224,.55); }
+  #hudTime { position:absolute; right:78px; bottom:30px; font-size:16px; letter-spacing:2px; color:rgba(245,239,224,.65); }
+  #hudTime .dot { color:#FF3B30; }
+  /* ---------- S1 terminal retro ---------- */
+  #s1 { background:#04120A; background-image:radial-gradient(rgba(70,255,122,.07) 2px, transparent 2px); background-size:34px 34px; z-index:10; }
+  #s1 .scan { position:absolute; inset:0; background:repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 3px, rgba(0,0,0,.28) 3px 4px); z-index:5; pointer-events:none; }
+  #s1 .vig { position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); z-index:6; pointer-events:none; }
+  #termWrap { position:absolute; left:0; right:0; top:96px; display:flex; justify-content:center; z-index:3; }
+  #term { width:1440px; background:#06180E; border:3px solid #1E7A3C; box-shadow:0 0 60px rgba(70,255,122,.18), inset 0 0 80px rgba(70,255,122,.06); padding:28px 38px 34px; }
+  #termBar { display:flex; align-items:center; gap:10px; border-bottom:2px solid #14532A; padding-bottom:14px; margin-bottom:20px; }
+  #termBar .sq { width:16px; height:16px; background:#1E7A3C; }
+  #termBar .sq:nth-child(2){ background:#FF9F1A; }
+  #termBar .sq:nth-child(3){ background:#FF4FD8; }
+  #termTitle { margin-left:14px; font-family:'VT323',monospace; font-size:30px; color:#2FBF5F; letter-spacing:2px; }
+  .tline { font-family:'VT323',monospace; font-size:48px; line-height:1.28; color:#46FF7A; white-space:nowrap; text-shadow:0 0 12px rgba(70,255,122,.45); }
+  .tline.dim { color:#2FBF5F; }
+  .tline .cur { background:#46FF7A; color:#06180E; padding:0 2px; }
+  #s1Slam { position:absolute; left:0; right:0; bottom:74px; text-align:center; font-family:'VT323',monospace; font-size:92px; color:#46FF7A; text-shadow:0 0 26px rgba(70,255,122,.6); letter-spacing:4px; z-index:4; }
+  /* ---------- flood transition ---------- */
+  #flood { position:absolute; left:960px; top:540px; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; background:#0E5A2B; z-index:40; pointer-events:none; }
+  /* ---------- S2 pixelart ---------- */
+  #s2 { z-index:20; background:#17102E; }
+  #pxWrap { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  #px { width:1920px; height:1080px; image-rendering:pixelated; }
+  .pxcap { position:absolute; left:0; right:0; text-align:center; font-family:'Press Start 2P',monospace; color:#F5EFE0; line-height:1.5; z-index:25; text-shadow:6px 6px 0 #000; white-space:nowrap; }
+  #pxCap1 { bottom:64px; font-size:44px; }
+  #pxCap2 { bottom:64px; font-size:40px; color:#FFD23F; }
+  /* ---------- S3 slam ---------- */
+  #s3 { z-index:30; background:#0B0B10; }
+  #s3 .vig3 { position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%); }
+  #slamCenter { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .slamWord { font-family:'Inter Tight',sans-serif; font-weight:900; font-size:150px; line-height:1.02; letter-spacing:-2px; white-space:nowrap; color:#3DFF6E; }
+  .slamSub { margin-top:34px; font-size:30px; letter-spacing:5px; color:rgba(245,239,224,.75); white-space:nowrap; }
+  #ghost1, #ghost2 { position:absolute; left:0; right:0; top:0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
+  #ring { position:absolute; left:50%; top:50%; width:300px; height:300px; margin:-150px 0 0 -150px; border-radius:50%; border:6px solid #3DFF6E; z-index:2; }
+  #slamDot { width:26px; height:26px; border-radius:50%; background:#FF9F1A; margin-top:56px; box-shadow:0 0 24px rgba(255,159,26,.8); }
+  /* ---------- S4 verde + end card ---------- */
+  #s4 { z-index:35; background:#0B0B10; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  #lockup { display:flex; align-items:flex-end; gap:44px; }
+  #bonsai { width:320px; height:320px; image-rendering:pixelated; }
+  #wordmark { display:flex; align-items:baseline; font-family:'Inter Tight',sans-serif; font-weight:900; font-size:230px; line-height:.95; color:#F5EFE0; letter-spacing:-4px; }
+  #wordmark .ltr { display:inline-block; }
+  #wordmark .wdot { color:#3DFF6E; }
+  #s4Serif { margin-top:36px; font-family:'Instrument Serif',serif; font-style:italic; font-size:52px; color:#BFF5CB; }
+  #s4Rule { margin-top:40px; height:2px; background:rgba(245,239,224,.5); transform-origin:left center; }
+  #s4Url { margin-top:30px; font-size:34px; letter-spacing:4px; color:#F5EFE0; white-space:nowrap; }
+  #s4Url .cur { color:#46FF7A; }
+  #s4Sub { margin-top:18px; font-size:18px; letter-spacing:5px; color:rgba(245,239,224,.55); }
+  /* ---------- preview controls ---------- */
+  #controls { position:absolute; left:0; right:0; bottom:0; height:54px; background:rgba(10,10,14,.85); display:none; align-items:center; gap:16px; padding:0 20px; z-index:100; color:#F5EFE0; font-size:14px; }
+  #controls input[type=range] { flex:1; }
+  #controls button { background:#1C1C1F; color:#F5EFE0; border:1px solid #3A3A3F; padding:6px 16px; border-radius:8px; cursor:pointer; font-family:inherit; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- S1 -->
+  <div class="layer" id="s1">
+    <div id="termWrap"><div id="term">
+      <div id="termBar"><span class="sq"></span><span class="sq"></span><span class="sq"></span><span id="termTitle">LUNES — TERMINAL RETRO</span></div>
+      <div class="tline dim" id="lBoot">C:\&gt; <span id="bootTxt"></span><span class="cur" id="bootCur">&#9608;</span></div>
+      <div class="tline" id="l2">L.U.N.E.S. v0.1.0 — listo en 1 segundo</div>
+      <div class="tline" id="l3">&gt; <span id="promptTxt"></span><span class="cur" id="promptCur">&#9608;</span></div>
+      <div class="tline dim" id="l4">&nbsp;&nbsp;pensando... [OK]</div>
+      <div class="tline" id="l5">&nbsp;&nbsp;&raquo; /swarm: 5 agentes creando el juego a la vez</div>
+      <div class="tline dim" id="l6">&nbsp;&nbsp;write&nbsp; snake-3d.html&nbsp; [OK]</div>
+      <div class="tline" id="l7">&nbsp;&nbsp;kanban: backlog -&gt; ready -&gt; done [OK] (notepad abierto)</div>
+      <div class="tline" id="l8">listo. sin descargar ningun modelo.</div>
+    </div></div>
+    <div id="s1Slam">TU AGENTE, EN TU TERMINAL</div>
+    <div class="scan"></div><div class="vig"></div>
+  </div>
+  <div id="flood"></div>
+  <!-- S2 -->
+  <div class="layer" id="s2">
+    <div id="pxWrap"><canvas id="px" width="480" height="270"></canvas></div>
+    <div class="pxcap" id="pxCap1">...Y TAMBIEN EN ESCRITORIO</div>
+    <div class="pxcap" id="pxCap2">CIERRA PESTANAS SIN PERDER NADA</div>
+  </div>
+  <!-- S3 -->
+  <div class="layer" id="s3">
+    <div class="vig3"></div>
+    <div id="ghost2"><div class="slamWord" id="g2w"></div><div class="slamSub" id="g2s"></div></div>
+    <div id="ghost1"><div class="slamWord" id="g1w"></div><div class="slamSub" id="g1s"></div></div>
+    <div id="ring"></div>
+    <div id="slamCenter">
+      <div class="slamWord" id="slamWord"></div>
+      <div class="slamSub" id="slamSub"></div>
+      <div id="slamDot"></div>
+    </div>
+  </div>
+  <!-- S4 -->
+  <div class="layer" id="s4">
+    <div id="lockup">
+      <canvas id="bonsai" width="192" height="192"></canvas>
+      <div id="wordmark"><span class="ltr">L</span><span class="ltr">U</span><span class="ltr">N</span><span class="ltr">E</span><span class="ltr">S</span><span class="ltr wdot">.</span></div>
+    </div>
+    <div id="s4Serif">todav&iacute;a verde — v0.1.0, reci&eacute;n brotando</div>
+    <div id="s4Rule"></div>
+    <div id="s4Url"><span id="urlTxt"></span><span class="cur" id="urlCur">&#9608;</span></div>
+    <div id="s4Sub">MIT &middot; WINDOWS &middot; TUI + ESCRITORIO</div>
+  </div>
+  <!-- HUD -->
+  <div class="layer" id="hud">
+    <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+    <div id="hudScene">SCENE 01 / 04</div>
+    <div id="hudLabel">RETRO TERMINAL</div>
+    <div id="hudTime"><span class="dot">&#9679;</span> <span id="tc">00:00:00</span></div>
+  </div>
+  <div id="controls">
+    <button id="playBtn">Play</button>
+    <input id="scrub" type="range" min="0" max="22" step="0.01" value="0">
+    <span id="timeLbl">0.0s</span>
+  </div>
+</div>
+
+<script>
+/* ================= helpers (contrato seek(t) puro) ================= */
+function spring(t, w = 14, z = 0.82) {
+  if (t <= 0) return 0;
+  if (z >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+}
+const track = (v0, keys) => t => { let v = v0, p = v0; for (const [tk, val, w, z] of keys) { v += (val - p) * spring(t - tk, w, z); p = val; } return v; };
+const kf = keys => t => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) { const [a, va] = keys[i - 1], [b, vb, e = ease] = keys[i]; if (t <= b) return lerp(va, vb, e((t - a) / (b - a))); } return keys[keys.length - 1][1]; };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = x => (x = clamp(x), 1 - Math.pow(1 - x, 3));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const rng = s => () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
+const hash1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const $ = id => document.getElementById(id);
+
+/* ================= timeline =================
+   0.00–5.60  S1 terminal retro: boot, prompt tecleado, swarm, kanban done          blips teclado
+   5.60–6.20  flood verde + whoosh                                                   whoosh up
+   6.20–12.20 S2 pixelart escritorio: bola pixel salta sidebar→input→burbuja→pestaña ✕→kanban  ticks subiendo
+   12.20–12.50 bola sale disparada, flash                                            whoosh down
+   12.50–18.80 S3 features slam (6 palabras, cada 1.05 s)                            boom por slam
+   18.80–19.40 riser                                                                riser
+   19.00–22.00 S4 bonsái pixel + end card (URL tecleada)                            campana suave
+   BPM 128 → beat 0.46875 s
+*/
+const DUR = 22.0;
+window.VIDEO = { w: 1920, h: 1080, duration: DUR };
+
+/* ---------- S2 pixel canvas: geometría y camino de la bola ---------- */
+const px = $('px').getContext('2d');
+const G = 520; // gravedad canvas px/s²
+const CONTACTS = [
+  { t: 6.5,  x: 111, y: 134 },   // entra cayendo a la fila del sidebar
+  { t: 7.6,  x: 300, y: 208 },   // input: escribe el prompt
+  { t: 8.7,  x: 288, y: 138 },   // burbuja de respuesta
+  { t: 9.8,  x: 250, y: 84  },   // pestaña 2: ¡pum, la X!
+  { t: 11.0, x: 348, y: 180 },   // sello DONE del kanban
+  { t: 12.15,x: 496, y: -24 }    // sale disparada
+];
+function ballPos(t) {
+  if (t < 6.2) return { x: 111, y: -16 - 20 * Math.max(0, 6.2 - t), flying: false };
+  if (t <= CONTACTS[0].t) { // caída inicial
+    const dt = CONTACTS[0].t - 6.2, tau = t - 6.2;
+    return { x: 111, y: -12 + 0.5 * G * tau * tau * (146 / (0.5 * G * dt * dt || 1)), flying: tau > 0 };
+  }
+  for (let i = 0; i < CONTACTS.length - 1; i++) {
+    const a = CONTACTS[i], b = CONTACTS[i + 1];
+    if (t >= a.t && t <= b.t) {
+      const dt = b.t - a.t, tau = t - a.t;
+      const vx = (b.x - a.x) / dt;
+      const vy = (b.y - a.y - 0.5 * G * dt * dt) / dt;
+      return { x: a.x + vx * tau, y: a.y + vy * tau + 0.5 * G * tau * tau, flying: true };
+    }
+  }
+  return { x: 496, y: -24, flying: false };
+}
+function squashAt(t) {
+  for (const c of CONTACTS) { const d = Math.abs(t - c.t); if (d < 0.09) return 1 - 0.35 * (1 - d / 0.09); }
+  return 1;
+}
+// estrellas deterministas
+const starRng = rng(1234);
+const STARS = Array.from({ length: 70 }, () => ({ x: (starRng() * 480) | 0, y: (starRng() * 270) | 0, p: (starRng() * 3) | 0 }));
+const poofRng = rng(777);
+const POOF = Array.from({ length: 12 }, () => ({ a: poofRng() * Math.PI * 2, sp: 30 + poofRng() * 70, s: 2 + poofRng() * 3 }));
+
+function rect(x, y, w, h, c) { px.fillStyle = c; px.fillRect(x | 0, y | 0, w | 0, h | 0); }
+function ptext(txt, x, y, size, color, align) {
+  px.font = size + 'px "Press Start 2P", monospace';
+  px.textAlign = align || 'left'; px.textBaseline = 'top';
+  px.fillStyle = color; px.fillText(txt, x, y);
+}
+function drawPixelScene(t) {
+  const C = { bg: '#17102E', cream: '#F5EFE0', win: '#241A45', winEdge: '#F5EFE0', dark: '#17102E',
+              orange: '#FF9F1A', green: '#3DFF6E', cyan: '#35E0FF', pink: '#FF4FD8', yellow: '#FFD23F', gray: '#8E8E93', brown: '#8A5A2B' };
+  rect(0, 0, 480, 270, C.bg);
+  for (const s of STARS) { px.globalAlpha = 0.25 + 0.25 * (s.p / 2); rect(s.x, s.y, 2, 2, C.cream); }
+  px.globalAlpha = 1;
+  // ventana (con márgenes dentro del canvas para dejar aire a los captions)
+  const wx = 44, wy = 48, ww = 392, wh = 176;
+  rect(wx - 3, wy - 3, ww + 6, wh + 6, C.winEdge);
+  rect(wx, wy, ww, wh, C.win);
+  // barra de título
+  rect(wx, wy, ww, 22, '#3A2A6B');
+  ptext('LUNES.EXE', wx + 10, wy + 7, 8, C.cream);
+  rect(wx + ww - 52, wy + 6, 12, 12, C.pink); rect(wx + ww - 34, wy + 6, 12, 12, C.yellow); rect(wx + ww - 16, wy + 6, 12, 12, C.green);
+  // pestañas
+  const tabY = wy + 28;
+  const tab2Gone = t >= 9.8;
+  const tab2Pop = tab2Gone ? clamp((t - 9.8) / 0.18) : 0;
+  const tab = (x, label, active, scale) => {
+    const w = 100 * (scale || 1), h = 18 * (scale || 1);
+    rect(x, tabY, w, h, active ? C.cream : '#3A2A6B');
+    if ((scale || 1) > 0.4) ptext(label, x + 8, tabY + 5, 8, active ? C.dark : C.cream);
+  };
+  tab(wx + 8, 'CHAT 1', true, 1);
+  if (!tab2Gone || tab2Pop < 1) tab(wx + 116, 'CHAT 2 X', false, 1 - tab2Pop * 0.85);
+  tab(wx + 224, 'NUEVO', false, 1);
+  // sidebar
+  const sbX = wx + 8, sbY = wy + 58, sbW = 118;
+  rect(sbX, sbY, sbW, 104, '#1B1338');
+  ptext('CHATS', sbX + 8, sbY + 6, 8, C.gray);
+  const rows = ['Snake 3D', 'Bloc notas', 'Portafolio', 'Ideas locas'];
+  rows.forEach((r, i) => {
+    const y = sbY + 20 + i * 21;
+    const active = i === 0 && t >= 6.5;
+    rect(sbX + 6, y, sbW - 12, 16, active ? C.orange : '#2C1F5C');
+    ptext(r.toUpperCase(), sbX + 12, y + 4, 8, active ? C.dark : C.cream);
+  });
+  // área de chat
+  const cx = sbX + sbW + 10, cw = ww - sbW - 34;
+  // burbuja usuario (aparece 6.9)
+  if (t >= 6.9) {
+    const bw = 170, bx = cx + cw - bw - 6, by = wy + 58;
+    rect(bx, by, bw, 24, C.orange);
+    ptext('HAZ UN SNAKE 3D', bx + 8, by + 8, 8, C.dark);
+  }
+  // puntos escribiendo (7.4–8.2)
+  if (t >= 7.4 && t < 8.2) {
+    const bx = cx + 8, by = wy + 88;
+    rect(bx, by, 64, 24, '#2C1F5C');
+    for (let i = 0; i < 3; i++) {
+      const bob = Math.sin((t - 7.4) * 10 - i * 1.2) > 0 ? -3 : 0;
+      rect(bx + 9 + i * 16, by + 10 + bob, 5, 5, C.cream);
+    }
+  }
+  // burbuja agente (8.2+): líneas, LISTO y sellos kanban dentro
+  if (t >= 8.2) {
+    const bx = cx + 8, by = wy + 94, bw = 200, bh = 52;
+    rect(bx, by, bw, bh, '#123B22');
+    rect(bx, by, bw, 4, C.green);
+    for (let i = 0; i < 3; i++) {
+      const on = seg(t, 8.3 + i * 0.22, 8.5 + i * 0.22);
+      if (on > 0) rect(bx + 10, by + 9 + i * 9, (96 - i * 20) * on, 5, C.green);
+    }
+    if (t >= 9.2) {
+      ptext('LISTO!', bx + bw - 80, by + 9, 8, C.green);
+      const chx = bx + bw - 28, chy = by + 8;
+      rect(chx, chy + 4, 4, 4, C.green); rect(chx + 4, chy + 8, 4, 4, C.green); rect(chx + 8, chy + 4, 4, 4, C.green); rect(chx + 12, chy, 4, 4, C.green);
+    }
+    // sellos kanban: BACKLOG → READY → DONE (historia real, con su gag)
+    const sy = by + 34;
+    const stampReady = t >= 10.35, stampDone = t >= 11.0;
+    rect(bx + 10, sy, 58, 13, '#4A3A8A'); ptext('BACKLOG', bx + 14, sy + 3, 8, C.gray);
+    rect(bx + 76, sy, 52, 13, stampReady ? C.yellow : '#4A3A8A');
+    ptext('READY', bx + 82, sy + 3, 8, stampReady ? C.dark : C.gray);
+    rect(bx + 136, sy, 48, 13, stampDone ? C.green : '#4A3A8A');
+    ptext('DONE', bx + 143, sy + 3, 8, stampDone ? C.dark : C.gray);
+  }
+  // input (abajo)
+  const iy = wy + wh - 28;
+  rect(cx, iy, cw, 24, '#1B1338');
+  rect(cx, iy, cw, 3, C.cyan);
+  const typed = 'HAZ UN SNAKE 3D'.slice(0, Math.floor(seg(t, 7.15, 8.15) * 15));
+  ptext(typed || 'ESCRIBE...', cx + 10, iy + 8, 8, typed ? C.cream : C.gray);
+  // poof pestaña (9.8–10.3)
+  if (t >= 9.8 && t < 10.35) {
+    const dt = t - 9.8;
+    for (const p of POOF) {
+      const x = wx + 116 + 50 + Math.cos(p.a) * p.sp * dt, y = tabY + 9 + Math.sin(p.a) * p.sp * dt - 30 * dt * dt * 4;
+      px.globalAlpha = 1 - dt / 0.55;
+      rect(x, y, p.s, p.s, C.pink);
+    }
+    px.globalAlpha = 1;
+  }
+  // estela de la bola
+  const pos = ballPos(t);
+  if (t >= 6.2 && t < 12.15) {
+    for (let k = 1; k <= 5; k++) {
+      const pp = ballPos(Math.max(6.2, t - k * 0.045));
+      px.globalAlpha = 0.35 - k * 0.055;
+      rect(pp.x - 3, pp.y - 3, 6, 6, C.orange);
+    }
+    px.globalAlpha = 1;
+  }
+  // BOLA pixel (squash en contactos)
+  if (t >= 6.2 && t < 12.15) {
+    const sq = squashAt(t);
+    const w = 12 * (2 - sq) * 0.5 + 6, h = 12 * sq * 0.5 + 6;
+    rect(pos.x - w / 2, pos.y - 3, w, 6 + (h - 6), C.brown);
+    rect(pos.x - w / 2 + 1, pos.y - h / 2 + 1, w - 2, h - 2, C.orange);
+    rect(pos.x - 3, pos.y - h / 2 + 2, 4, 3, C.cream);
+  }
+}
+
+/* ---------- S4 bonsái pixel ---------- */
+const bx2 = $('bonsai').getContext('2d');
+const CELL = 16; // 192/16 = 12 celdas
+// celdas del bonsái: [col,row,colorIdx]  0=maceta 1=tronco 2=hoja 3=hoja clara 4=flor
+const BONSAI = [
+  [3,9,0],[4,9,0],[5,9,0],[6,9,0],[7,9,0],[8,9,0],
+  [2,10,0],[3,10,0],[4,10,0],[5,10,0],[6,10,0],[7,10,0],[8,10,0],[9,10,0],
+  [3,11,0],[4,11,0],[5,11,0],[6,11,0],[7,11,0],[8,11,0],
+  [5,8,1],[6,8,1],[4,7,1],[5,7,1],[6,7,1],[5,6,1],
+  [3,5,2],[4,5,2],[5,5,2],[6,5,3],[7,5,2],[8,5,2],
+  [2,4,2],[3,4,3],[4,4,2],[5,4,2],[6,4,3],[7,4,2],[8,4,3],[9,4,2],
+  [3,3,3],[4,3,2],[5,3,3],[6,3,2],[7,3,3],[8,3,2],
+  [4,2,2],[5,2,4],[6,2,2],[7,2,4],
+  [5,1,2],[6,1,3]
+];
+const BCOL = ['#8A5A2B', '#6B4423', '#2FA84F', '#57D977', '#FF7BAC'];
+const brng = rng(4242);
+const BCELLORD = BONSAI.map((c, i) => ({ c, jitter: brng() })).sort((a, b) => (a.c[1] - b.c[1]) || (a.jitter - b.jitter)).map(o => o.c);
+function drawBonsai(t) {
+  bx2.clearRect(0, 0, 192, 192);
+  const n = BCELLORD.length;
+  BCELLORD.forEach((c, i) => {
+    const start = 19.05 + (i / n) * 0.95;
+    const u = seg(t, start, start + 0.12);
+    if (u <= 0) return;
+    const s = CELL * (0.4 + 0.6 * easeOut(u)) * (i === n - 1 ? 1 : 1);
+    const x = c[0] * CELL + (CELL - s) / 2, y = c[1] * CELL + (CELL - s) / 2;
+    bx2.fillStyle = BCOL[c[2]];
+    bx2.fillRect(x, y, s, s);
+  });
+}
+
+/* ---------- S3 palabras ---------- */
+const SLAMS = [
+  { w: '53 COMANDOS',      s: 'CON /SWARM ×15 · MÁX. 5 A LA VEZ',        c: '#3DFF6E' },
+  { w: 'KANBAN QUE EJECUTA', s: 'SÍ: ABRE EL BLOC DE NOTAS SOLO',        c: '#FFC21A' },
+  { w: 'MEMORIA QUE APRENDE', s: 'Y NO GUARDA BASURA',                    c: '#35E0FF' },
+  { w: '124 MODELOS',      s: 'SUBQ · SUBQ 2 · NVIDIA · GOOGLE',         c: '#FF4FD8' },
+  { w: 'CERO MODELOS LOCALES', s: 'NADA QUE DESCARGAR. APIS Y YA',       c: '#3DFF6E' },
+  { w: 'TUI + ESCRITORIO', s: 'JARDÍN JAPONÉS RETRO-TERMINAL',           c: '#FF9F1A' }
+];
+const SLAM0 = 12.5, SLAMDT = 1.05;
+
+/* ---------- elementos ---------- */
+const el = {
+  s1: $('s1'), s2: $('s2'), s3: $('s3'), s4: $('s4'), flood: $('flood'),
+  bootTxt: $('bootTxt'), bootCur: $('bootCur'), promptTxt: $('promptTxt'), promptCur: $('promptCur'),
+  l2: $('l2'), l4: $('l4'), l5: $('l5'), l6: $('l6'), l7: $('l7'), l8: $('l8'), s1Slam: $('s1Slam'),
+  cap1: $('pxCap1'), cap2: $('pxCap2'),
+  slamWord: $('slamWord'), slamSub: $('slamSub'), slamDot: $('slamDot'), ring: $('ring'),
+  g1w: $('g1w'), g1s: $('g1s'), g2w: $('g2w'), g2s: $('g2s'), gh1: $('ghost1'), gh2: $('ghost2'),
+  letters: [...document.querySelectorAll('#wordmark .ltr')],
+  serif: $('s4Serif'), rule: $('s4Rule'), urlTxt: $('urlTxt'), urlCur: $('urlCur'), sub4: $('s4Sub'),
+  hudScene: $('hudScene'), hudLabel: $('hudLabel'), tc: $('tc')
+};
+const BOOT = 'lunes', PROMPT = 'hazme un snake 3d y abre el bloc de notas', URLTXT = 'github.com/pureform132/lunes';
+
+function lineAnim(elm, t, start) {
+  const u = seg(t, start, start + 0.3);
+  elm.style.opacity = u.toFixed(3);
+  elm.style.transform = 'translateY(' + ((1 - u) * 10).toFixed(1) + 'px)';
+}
+function popAnim(elm, t, start) {
+  const u = seg(t, start, start + 0.32);
+  const s = 0.6 + 0.4 * spring(u, 16, 0.7);
+  elm.style.opacity = clamp(u * 3).toFixed(3);
+  elm.style.transform = 'scale(' + s.toFixed(3) + ')';
+}
+
+window.seek = function (tRaw) {
+  const t = ((tRaw % DUR) + DUR) % DUR;
+
+  /* ----- capas base ----- */
+  el.s1.style.opacity = t < 5.9 ? 1 : clamp(1 - seg(t, 5.75, 6.05));
+  el.s1.style.visibility = t < 6.1 ? 'visible' : 'hidden';
+  el.s2.style.opacity = t < 6.1 ? 0 : (t < 12.2 ? 1 : clamp(1 - seg(t, 12.05, 12.3)));
+  el.s2.style.visibility = (t >= 5.95 && t < 12.35) ? 'visible' : 'hidden';
+  el.s3.style.opacity = t < 12.15 ? 0 : clamp(seg(t, 12.3, 12.55));
+  el.s3.style.visibility = t >= 12.1 ? 'visible' : 'hidden';
+  el.s4.style.opacity = t < 18.85 ? 0 : clamp(seg(t, 18.95, 19.25));
+  el.s4.style.visibility = t >= 18.85 ? 'visible' : 'hidden';
+
+  /* ----- S1 terminal ----- */
+  const flick = 0.965 + 0.035 * hash1(Math.floor(t * 24));
+  el.s1.style.filter = 'brightness(' + flick.toFixed(3) + ')';
+  const nb = Math.floor(seg(t, 0.25, 0.95) * BOOT.length + 0.0001);
+  el.bootTxt.textContent = BOOT.slice(0, nb);
+  el.bootCur.style.opacity = (t < 1.05 && ((t * 2) % 1) < 0.6) ? 1 : 0;
+  lineAnim(el.l2, t, 1.05);
+  const np = Math.floor(seg(t, 1.35, 3.15) * PROMPT.length + 0.0001);
+  el.promptTxt.textContent = PROMPT.slice(0, np);
+  el.promptCur.style.opacity = (t >= 1.3 && t < 3.45 && ((t * 2) % 1) < 0.6) ? 1 : 0;
+  lineAnim(el.l4, t, 3.45); lineAnim(el.l5, t, 3.95); lineAnim(el.l6, t, 4.45);
+  lineAnim(el.l7, t, 4.95); lineAnim(el.l8, t, 5.35);
+  { // slam CRT con cuantización por pasos
+    const u0 = seg(t, 5.0, 5.5);
+    const u = Math.floor(u0 * 6) / 6;
+    const s = 0.55 + 0.45 * spring(u || 0.0001, 20, 0.75);
+    el.s1Slam.style.opacity = (t >= 5.0 ? clamp(u0 * 4) : 0).toFixed(3);
+    el.s1Slam.style.transform = 'scale(' + s.toFixed(3) + ')';
+  }
+
+  /* ----- flood 5.6–6.2 ----- */
+  el.flood.style.transform = 'scale(' + kf([[5.55, 0], [5.95, 30], [6.3, 30]])(t).toFixed(3) + ')';
+  el.flood.style.opacity = t < 6.3 ? 1 : 0;
+
+  /* ----- S2 pixelart ----- */
+  if (el.s2.style.visibility === 'visible') drawPixelScene(t);
+  { // entrada por bloques (cuantizada)
+    const u = Math.floor(seg(t, 6.05, 6.55) * 6) / 6;
+    $('pxWrap').style.opacity = (t < 6.05 ? 0 : clamp(seg(t, 6.05, 6.3))).toFixed(3);
+    $('pxWrap').style.transform = 'scale(' + (0.72 + 0.28 * u).toFixed(3) + ')';
+  }
+  popAnim(el.cap1, t, 6.6);
+  el.cap1.style.opacity = (t < 9.7 ? el.cap1.style.opacity : clamp(1 - seg(t, 9.55, 9.8))).toString();
+  popAnim(el.cap2, t, 9.9);
+  el.cap2.style.opacity = (t < 11.9 ? el.cap2.style.opacity : clamp(1 - seg(t, 11.75, 12.05))).toString();
+
+  /* ----- S3 slam ----- */
+  if (t >= 12.1) {
+    const idx = Math.min(SLAMS.length - 1, Math.max(0, Math.floor((t - SLAM0) / SLAMDT)));
+    const st = SLAM0 + idx * SLAMDT;
+    const u = seg(t, st, st + 0.3);
+    const cur = SLAMS[idx];
+    const sp = spring(u, 17, 0.62);
+    const scale = lerp(1.55, 1, sp);
+    el.slamWord.textContent = cur.w;
+    el.slamSub.textContent = cur.s;
+    el.slamWord.style.color = cur.c;
+    el.slamWord.style.transform = 'scale(' + scale.toFixed(3) + ') rotate(' + (lerp(-1.5, 0, sp)).toFixed(2) + 'deg)';
+    el.slamWord.style.opacity = clamp(u * 4).toFixed(3);
+    el.slamSub.style.opacity = (0.25 + 0.75 * clamp(seg(t, st + 0.08, st + 0.35))).toFixed(3);
+    el.slamSub.style.transform = 'translateY(' + ((1 - seg(t, st + 0.08, st + 0.4)) * 14).toFixed(1) + 'px)';
+    const du = seg(t, st, st + 0.45);
+    el.slamDot.style.transform = 'scale(' + (0.4 + 1.5 * easeOut(du) * (1 - du * 0.4)).toFixed(3) + ')';
+    el.ring.style.borderColor = cur.c;
+    const ru = seg(t, st, st + 0.42);
+    el.ring.style.opacity = (0.6 * Math.pow(1 - ru, 1.5)).toFixed(3);
+    el.ring.style.transform = 'scale(' + (0.5 + 2.0 * easeOut(ru)).toFixed(3) + ')';
+    // fantasmas de palabras previas (solo la palabra, se desvanecen al entrar la nueva)
+    const ghostFade = clamp(1 - seg(t, st, st + 0.55));
+    const ghost = (elmW, elmS, wrap, gi, dx, dy, op) => {
+      if (gi < 0) { wrap.style.opacity = 0; return; }
+      elmW.textContent = SLAMS[gi].w; elmS.textContent = '';
+      elmW.style.color = SLAMS[gi].c;
+      wrap.style.opacity = (op * ghostFade).toFixed(3);
+      wrap.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale.toFixed(3) + ')';
+    };
+    ghost(el.g1w, el.g1s, el.gh1, idx - 1, -26, 16, 0.22 * clamp(u * 3));
+    ghost(el.g2w, el.g2s, el.gh2, idx - 2, -48, 28, 0.11 * clamp(u * 3));
+  }
+
+  /* ----- S4 verde + end card ----- */
+  if (t >= 18.85) {
+    drawBonsai(t);
+    el.letters.forEach((elm, i) => {
+      const u = seg(t, 19.45 + i * 0.09, 19.85 + i * 0.09);
+      const y = (1 - spring(u, 15, 0.75)) * 90;
+      elm.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+      elm.style.opacity = clamp(u * 4).toFixed(3);
+    });
+    const su = seg(t, 20.15, 20.55);
+    el.serif.style.opacity = su.toFixed(3);
+    el.serif.style.transform = 'translateY(' + ((1 - su) * 12).toFixed(1) + 'px)';
+    el.rule.style.width = (760 * easeOut(seg(t, 20.3, 20.8))).toFixed(0) + 'px';
+    el.rule.style.opacity = seg(t, 20.3, 20.5).toFixed(3);
+    const nu = Math.floor(seg(t, 20.5, 21.4) * URLTXT.length + 0.0001);
+    el.urlTxt.textContent = URLTXT.slice(0, nu);
+    el.urlCur.style.opacity = t < 21.8 && ((t * 2) % 1) < 0.6 ? 1 : 0;
+    el.sub4.style.opacity = seg(t, 20.9, 21.3).toFixed(3);
+  }
+
+  /* ----- HUD ----- */
+  let scene = 'SCENE 04 / 04', label = 'TODAVÍA VERDE';
+  if (t < 6.2) { scene = 'SCENE 01 / 04'; label = 'RETRO TERMINAL'; }
+  else if (t < 12.5) { scene = 'SCENE 02 / 04'; label = 'PIXELART DESKTOP'; }
+  else if (t < 19.0) { scene = 'SCENE 03 / 04'; label = 'LO BUENO DE LUNES'; }
+  el.hudScene.textContent = scene;
+  el.hudLabel.textContent = label;
+  const mm = String(Math.floor(t / 60)).padStart(2, '0'), ss = String(Math.floor(t % 60)).padStart(2, '0'), ff = String(Math.floor((t % 1) * 30)).padStart(2, '0');
+  el.tc.textContent = '00:' + ss + ':' + ff;
+};
+
+/* ================= sonido sintetizado ================= */
+const BEAT = 60 / 128;
+function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+window.buildAudio = function (ctx) {
+  const dest = ctx.createGain(); dest.gain.value = 0.9; dest.connect(ctx.destination);
+  const sr = ctx.sampleRate;
+  const noiseBuf = ctx.createBuffer(1, sr * 2, sr);
+  { const d = noiseBuf.getChannelData(0); const r = rng(99); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; }
+  function envGain(t0, a, peak, dec) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t0 + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + dec);
+    g.connect(dest); return g;
+  }
+  function tone(t0, f0, f1, type, peak, dec, a = 0.004) {
+    const o = ctx.createOscillator(); o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t0);
+    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t0 + dec * 0.8);
+    const g = envGain(t0, a, peak, dec);
+    o.connect(g); o.start(t0); o.stop(t0 + dec + a + 0.1);
+    return o;
+  }
+  function noise(t0, dur, peak, type, f0, f1, q = 1) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const flt = ctx.createBiquadFilter(); flt.type = type || 'bandpass'; flt.Q.value = q;
+    flt.frequency.setValueAtTime(f0 || 1000, t0);
+    if (f1) flt.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    const g = envGain(t0, 0.005, peak, dur);
+    s.connect(flt); flt.connect(g); s.start(t0, Math.random0 ? 0 : 0); s.stop(t0 + dur + 0.15);
+    return s;
+  }
+  // música: kick 4 en suelo, hats contratiempo, clap 2 y 4, bajo pluck 8ths
+  const roots = [33, 33, 29, 36, 31, 33, 29, 36, 33, 33, 29, 36]; // A1 F1 C2 G1…
+  for (let b = 0; b * BEAT < DUR - 0.1; b++) {
+    const t = b * BEAT;
+    const duck = t > 20.4 ? 0.4 : 1;
+    tone(t, 130, 44, 'sine', 0.55 * duck, 0.16);                       // kick
+    noise(t + BEAT / 2, 0.05, 0.10 * duck, 'highpass', 6500);          // hat
+    if (b % 4 === 1 || b % 4 === 3) for (let k = 0; k < 3; k++) noise(t + k * 0.018, 0.09, 0.12 * duck, 'bandpass', 1800, null, 1.4); // clap
+    const root = roots[Math.floor(b / 4) % roots.length];
+    [0, 0.5].forEach(off => { const f = mtof(root + 12); tone(t + off * BEAT, f, f, 'triangle', 0.16 * duck, 0.22); });
+    tone(t + BEAT * 0.75, mtof(root + 19), mtof(root + 19), 'triangle', 0.07 * duck, 0.14);
+  }
+  // blips de tecleo (boot + prompt)
+  for (let i = 0; i < 4; i++) tone(0.25 + i * 0.17, 1500, 1100, 'square', 0.045, 0.05);
+  for (let i = 0; i < 42; i++) tone(1.35 + i * (1.8 / 42), 1350 + (i % 3) * 120, 1000, 'square', 0.04, 0.045);
+  for (let i = 0; i < 21; i++) tone(20.5 + i * (0.9 / 21), 1200, 900, 'square', 0.035, 0.04);
+  // ticks de la bola (pitch sube con la historia)
+  [6.5, 7.6, 8.7, 9.8, 11.0].forEach((ct, i) => {
+    const f = [587, 659, 784, 880, 1046][i];
+    tone(ct, f, f * 0.94, 'sine', 0.16, 0.16);
+    tone(ct, f * 2, f * 2, 'sine', 0.05, 0.08);
+  });
+  noise(9.8, 0.12, 0.2, 'bandpass', 900, 400, 1.2);                    // pop pestaña
+  noise(11.0, 0.18, 0.22, 'bandpass', 500, 2000, 1);                   // stamp DONE
+  noise(5.6, 0.55, 0.16, 'bandpass', 300, 3200, 1.6);                  // whoosh up (flood)
+  noise(12.0, 0.45, 0.16, 'bandpass', 3200, 350, 1.6);                 // whoosh down (slam)
+  for (let i = 0; i < SLAMS.length; i++) {                             // booms de slam
+    const t = SLAM0 + i * SLAMDT;
+    tone(t, 70, 30, 'sine', 0.5, 0.4);
+    noise(t, 0.1, 0.18, 'lowpass', 900);
+  }
+  noise(18.7, 0.65, 0.10, 'highpass', 400, 6000);                      // riser al verde
+  tone(19.9, 90, 45, 'sine', 0.3, 0.3);                                // thump lockup
+  tone(20.6, 1174, 1174, 'sine', 0.12, 1.3);                           // campana end card
+  tone(20.6, 2349, 2349, 'sine', 0.03, 0.7);
+};
+
+/* ================= preview (sin ?render) ================= */
+const isRender = new URLSearchParams(location.search).has('render');
+const stage = $('stage');
+function fit() {
+  if (isRender) { stage.style.transform = 'none'; return; }
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = 'scale(' + s + ')';
+}
+addEventListener('resize', fit); fit();
+if (!isRender) {
+  const controls = $('controls'); controls.style.display = 'flex';
+  let buf = null, ac = null, src = null, startAt = 0, offset = 0, playing = false;
+  async function play() {
+    ac ??= new AudioContext();
+    if (!buf) {
+      const off = new OfflineAudioContext(2, Math.ceil(48000 * DUR), 48000);
+      await window.buildAudio(off); buf = await off.startRendering();
+    }
+    src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+    src.start(0, offset % DUR); startAt = ac.currentTime; playing = true;
+    $('playBtn').textContent = 'Pause';
+  }
+  function pause() { if (!playing) return; offset += ac.currentTime - startAt; src.stop(); playing = false; $('playBtn').textContent = 'Play'; }
+  const now = () => playing ? (offset + ac.currentTime - startAt) % DUR : offset;
+  $('playBtn').addEventListener('click', () => playing ? pause() : play());
+  $('scrub').addEventListener('input', e => { offset = +e.target.value; if (playing) { src.stop(); src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start(0, offset % DUR); startAt = ac.currentTime; } });
+  (function loop() {
+    const t = now();
+    window.seek(t);
+    if (playing) $('scrub').value = t;
+    $('timeLbl').textContent = t.toFixed(1) + 's';
+    requestAnimationFrame(loop);
+  })();
+} else {
+  window.seek(0);
+}
+</script>
+</body>
+</html>

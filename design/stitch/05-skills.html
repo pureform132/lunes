@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills — L.U.N.E.S.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e05108a53fee0bda===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'paper': '#F5F3EE',
+        'ink': '#16171B',
+        'accent': '#5B6CFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-micro': ['12px', { lineHeight: '14px', letterSpacing: '0.08em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '220ms',
+        'card-stagger': '220ms',
+        'panel-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-stagger': '40ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-stagger': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-paper text-ink font-body antialiased selection:bg-accent/20 selection:text-ink">
+  <div class="min-h-screen flex flex-col">
+    <!-- Barra de título frameless arrastrable -->
+    <header class="h-11 px-4 flex items-center justify-between border-b border-ink/10 bg-paper/80 backdrop-blur-xl select-none sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-full bg-accent/15 border border-accent/35 flex items-center justify-center text-accent" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;">dark_mode</span>
+        </span>
+        <span class="font-headline text-title-md tracking-tight text-ink">L.U.N.E.S.</span>
+        <span class="font-mono text-mono-sm text-ink/70 bg-ink/5 px-2 py-0.5 rounded-full tabular-nums">v2.4</span>
+      </div>
+      <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-ink/5 border border-ink/10">
+        <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+        <span class="font-body text-body-sm text-ink/80">Espacio de trabajo · C:\Users\Mateo\lunes-core</span>
+      </div>
+      <div class="flex items-center gap-1" aria-label="Controles de ventana">
+        <button type="button" aria-label="Minimizar" class="w-8 h-8 rounded-full hover:bg-ink/5 flex items-center justify-center text-ink/75"><span class="material-symbols-outlined text-[16px]">remove</span></button>
+        <button type="button" aria-label="Maximizar" class="w-8 h-8 rounded-full hover:bg-ink/5 flex items-center justify-center text-ink/75"><span class="material-symbols-outlined text-[15px]">crop_square</span></button>
+        <button type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full hover:bg-ink/10 flex items-center justify-center text-ink/75"><span class="material-symbols-outlined text-[16px]">close</span></button>
+      </div>
+    </header>
+
+    <div class="flex-1 grid grid-cols-[224px_1fr] min-h-0">
+      <!-- Sidebar -->
+      <aside class="border-r border-ink/10 bg-paper/65 backdrop-blur-xl p-4 flex flex-col justify-between">
+        <nav aria-label="Navegación principal" class="flex flex-col gap-1">
+          <a href="../01-chat/Chat.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink"><span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span><span class="font-body text-body-sm">Chat</span></a>
+          <a href="../02-sesiones/Sesiones.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink"><span class="material-symbols-outlined text-[18px]">layers</span><span class="font-body text-body-sm">Sesiones</span></a>
+          <a href="../03-kanban/Kanban.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink"><span class="material-symbols-outlined text-[18px]">view_kanban</span><span class="font-body text-body-sm">Kanban</span></a>
+          <a href="../04-memoria/Memoria.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink"><span class="material-symbols-outlined text-[18px]">psychology</span><span class="font-body text-body-sm">Memoria</span></a>
+          <a href="../05-skills/Skills.html" class="flex items-center justify-between px-3 py-2 rounded-md bg-accent/15 border border-accent/35 text-ink font-medium">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px] text-accent">extension</span><span class="font-body text-body-sm">Skills</span></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+          </a>
+          <a href="../06-modelos/Modelos.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink"><span class="material-symbols-outlined text-[18px]">memory</span><span class="font-body text-body-sm">Modelos</span></a>
+          <a href="../07-permisos/Permisos.html" class="flex items-center justify-between px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px]">verified_user</span><span class="font-body text-body-sm">Permisos</span></span>
+            <span class="px-1.5 py-0.5 rounded-full bg-accent/15 text-ink font-mono text-mono-sm tabular-nums">2</span>
+          </a>
+          <a href="../08-ajustes/Ajustes.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink"><span class="material-symbols-outlined text-[18px]">tune</span><span class="font-body text-body-sm">Ajustes</span></a>
+        </nav>
+
+        <div class="p-3.5 rounded-md bg-paper/80 border border-ink/10 flex flex-col gap-1.5">
+          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-accent"></span><span class="font-body text-body-sm font-medium text-ink">Daemon conectado</span></div>
+          <span class="font-mono text-mono-sm text-ink/70">NVIDIA · Llama 3.3 70B</span>
+        </div>
+      </aside>
+
+      <!-- Contenido Skills -->
+      <main class="p-page-margin flex flex-col gap-6 overflow-y-auto">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <span class="font-label text-label-micro uppercase text-ink/70">CAPACIDADES MODULARES</span>
+            <h1 class="font-headline text-display-lg text-ink mt-1">Skills</h1>
+          </div>
+          <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-paper/80 border border-ink/15 text-ink font-body text-body-sm font-medium hover:bg-ink/5 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">refresh</span>
+            <span>Re-escanear</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-[1fr_1.15fr] gap-6 items-start">
+          <!-- Columna izquierda: Lista + Propuestas -->
+          <div class="flex flex-col gap-6">
+            <section class="flex flex-col gap-2.5">
+              <span class="font-label text-label-micro uppercase text-ink/70">INSTALADAS (4)</span>
+
+              <div class="p-4 rounded-lg bg-accent/10 border border-accent/40 flex items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-title text-title-md text-ink">powershell-audit</span>
+                    <span class="font-mono text-mono-sm text-ink/75">v1.3.0</span>
+                  </div>
+                  <p class="font-body text-body-sm text-ink/75 mt-0.5">48 usos · Activa</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-accent/20 font-label text-label-micro uppercase text-ink">ACTIVA</span>
+              </div>
+
+              <div class="p-4 rounded-lg bg-paper/80 border border-ink/10 flex items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-title text-title-md text-ink">sqlite-vec-sync</span>
+                    <span class="font-mono text-mono-sm text-ink/75">v2.0.1</span>
+                  </div>
+                  <p class="font-body text-body-sm text-ink/75 mt-0.5">31 usos · Activa</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-ink/5 font-label text-label-micro uppercase text-ink/75">ACTIVA</span>
+              </div>
+
+              <div class="p-4 rounded-lg bg-paper/80 border border-ink/10 flex items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-title text-title-md text-ink">windows-toast</span>
+                    <span class="font-mono text-mono-sm text-ink/75">v1.1.0</span>
+                  </div>
+                  <p class="font-body text-body-sm text-ink/75 mt-0.5">12 usos · Activa</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-ink/5 font-label text-label-micro uppercase text-ink/75">ACTIVA</span>
+              </div>
+            </section>
+
+            <!-- Propuestas auto-generadas pendientes -->
+            <section class="flex flex-col gap-3">
+              <span class="font-label text-label-micro uppercase text-ink/70">PROPUESTAS AUTO-GENERADAS PENDIENTES (1)</span>
+              <article class="p-5 rounded-xl bg-paper/80 backdrop-blur-xl border border-ink/15 shadow-[0_8px_24px_rgba(22,23,27,0.05)] flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-ink">iocp-pipe-profiler</span>
+                  <span class="font-mono text-mono-sm text-ink/70">v0.1.0-propuesta</span>
+                </div>
+                <p class="font-body text-body-sm text-ink/80">Detectado patrón repetido de perfilado ETW para named pipes en Windows. Genera métricas de latencia en JSON.</p>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-ink/10">
+                  <button type="button" class="px-3.5 py-1.5 rounded-full bg-ink/5 text-ink font-body text-body-sm hover:bg-ink/10">Rechazar</button>
+                  <button type="button" class="px-3.5 py-1.5 rounded-full bg-accent/15 border border-accent/45 text-ink font-body text-body-sm font-medium hover:bg-accent/25">Aprobar</button>
+                </div>
+              </article>
+            </section>
+          </div>
+
+          <!-- Columna derecha: Detalle SKILL.md -->
+          <section class="p-6 rounded-xl bg-paper/85 backdrop-blur-xl border border-ink/10 shadow-[0_8px_30px_rgba(22,23,27,0.05)] flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-ink/10 pb-3">
+              <div>
+                <span class="font-label text-label-micro uppercase text-ink/70">VISTA PREVIA</span>
+                <h2 class="font-headline text-headline-md text-ink">skills/powershell-audit/SKILL.md</h2>
+              </div>
+              <span class="font-mono text-mono-sm text-ink/70">48 ejecuciones</span>
+            </div>
+            <pre class="p-4 rounded-lg bg-paper border border-ink/10 font-mono text-mono-sm text-ink/90 overflow-x-auto leading-relaxed">---
+name: powershell-audit
+version: 1.3.0
+status: active
+---
+
+# PowerShell Audit
+
+Analiza scripts `.ps1` antes de su ejecución en Windows 11.
+
+## Reglas obligatorias
+1. Detectar comandos destructivos (`Remove-Item -Recurse`, `Stop-Service`).
+2. Verificar firmas de módulos externos.
+3. Emitir resumen en formato estructurado para el panel de Permisos.</pre>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

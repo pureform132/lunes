@@ -1,0 +1,23 @@
+<!-- =====================================================================
+     Snake 3D — fragmento de DOM (canvas, HUD y overlays)
+     Se integra tal cual dentro del <body> de snake-3d.html.
+     ===================================================================== -->
+
+<canvas id='game-canvas'></canvas>
+
+<div id='hud'>
+  <span id='score-value'>0</span>
+</div>
+
+<div id='overlay-start'>
+  <h1>Snake 3D</h1>
+  <p>Mueve la serpiente con las <kbd>flechas</kbd> o <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, come los orbes y no choques contra las paredes ni contra tu propio cuerpo.</p>
+  <button id='btn-start' type='button'>Jugar</button>
+</div>
+
+<div id='overlay-gameover' class='hidden'>
+  <h1>Game Over</h1>
+  <p>Puntuación final</p>
+  <span id='final-score'>0</span>
+  <button id='btn-restart' type='button'>Reiniciar</button>
+</div>

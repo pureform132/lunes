@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sesiones — L.U.N.E.S.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e05108a53fee0bda===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'paper': '#F5F3EE',
+        'ink': '#16171B',
+        'accent': '#5B6CFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-micro': ['12px', { lineHeight: '14px', letterSpacing: '0.08em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '220ms',
+        'card-stagger': '220ms',
+        'panel-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-stagger': '40ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-stagger': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .stagger-1 { animation: fadeSlideUp 220ms ease-out 40ms both; }
+    .stagger-2 { animation: fadeSlideUp 220ms ease-out 80ms both; }
+    .stagger-3 { animation: fadeSlideUp 220ms ease-out 120ms both; }
+    @media (prefers-reduced-motion: reduce) { .stagger-1, .stagger-2, .stagger-3 { animation: none; } }
+  </style>
+</head>
+<body class="bg-paper text-ink font-body antialiased selection:bg-accent/20 selection:text-ink">
+  <div class="min-h-screen flex flex-col">
+    <!-- Barra de título frameless arrastrable -->
+    <header class="h-11 px-4 flex items-center justify-between border-b border-ink/10 bg-paper/80 backdrop-blur-xl select-none sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-full bg-accent/15 border border-accent/35 flex items-center justify-center text-accent" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;">dark_mode</span>
+        </span>
+        <span class="font-headline text-title-md tracking-tight text-ink" data-design-text-token="title-md">L.U.N.E.S.</span>
+        <span class="font-mono text-mono-sm text-ink/70 bg-ink/5 px-2 py-0.5 rounded-full tabular-nums" data-design-text-token="mono-sm">v2.4</span>
+      </div>
+
+      <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-ink/5 border border-ink/10">
+        <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+        <span class="font-body text-body-sm text-ink/80" data-design-text-token="body-sm">Espacio de trabajo · C:\Users\Mateo\lunes-core</span>
+      </div>
+
+      <div class="flex items-center gap-1" aria-label="Controles de ventana">
+        <button type="button" aria-label="Minimizar" class="w-8 h-8 rounded-full hover:bg-ink/5 flex items-center justify-center text-ink/75 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+        </button>
+        <button type="button" aria-label="Maximizar" class="w-8 h-8 rounded-full hover:bg-ink/5 flex items-center justify-center text-ink/75 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">crop_square</span>
+        </button>
+        <button type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full hover:bg-ink/10 flex items-center justify-center text-ink/75 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 grid grid-cols-[224px_1fr] min-h-0">
+      <!-- Sidebar -->
+      <aside class="border-r border-ink/10 bg-paper/65 backdrop-blur-xl p-4 flex flex-col justify-between">
+        <nav aria-label="Navegación principal" class="flex flex-col gap-1">
+          <a href="../01-chat/Chat.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble_outline</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Chat</span>
+          </a>
+          <a href="../02-sesiones/Sesiones.html" class="flex items-center justify-between px-3 py-2 rounded-md bg-accent/15 border border-accent/35 text-ink font-medium transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">layers</span>
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Sesiones</span>
+            </span>
+            <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+          </a>
+          <a href="../03-kanban/Kanban.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Kanban</span>
+          </a>
+          <a href="../04-memoria/Memoria.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">psychology</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Memoria</span>
+          </a>
+          <a href="../05-skills/Skills.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">extension</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Skills</span>
+          </a>
+          <a href="../06-modelos/Modelos.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">memory</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Modelos</span>
+          </a>
+          <a href="../07-permisos/Permisos.html" class="flex items-center justify-between px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Permisos</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-accent/15 text-ink font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+          </a>
+          <a href="../08-ajustes/Ajustes.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Ajustes</span>
+          </a>
+        </nav>
+
+        <div class="p-3.5 rounded-md bg-paper/80 border border-ink/10 flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+            <span class="font-body text-body-sm font-medium text-ink" data-design-text-token="body-sm">Daemon conectado</span>
+          </div>
+          <span class="font-mono text-mono-sm text-ink/70" data-design-text-token="mono-sm">NVIDIA · Llama 3.3 70B</span>
+        </div>
+      </aside>
+
+      <!-- Contenido Sesiones -->
+      <main class="p-page-margin flex flex-col gap-6 overflow-y-auto">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <span class="font-label text-label-micro uppercase text-ink/70" data-design-text-token="label-micro">HISTORIAL DE CONVERSACIONES</span>
+            <h1 class="font-headline text-display-lg text-ink mt-1" data-design-text-token="display-lg">Sesiones</h1>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-paper/80 border border-ink/15 text-ink font-body text-body-sm font-medium hover:bg-ink/5 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">upload</span>
+              <span data-design-text-token="body-sm">Importar</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/15 border border-accent/45 text-ink font-title text-title-md hover:bg-accent/25 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="title-md">Nueva sesión</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mosaico de tarjetas -->
+        <div class="grid grid-cols-3 gap-5 items-stretch">
+          <!-- Tarjeta 1 (activa) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-5 rounded-xl bg-paper/85 backdrop-blur-xl border border-accent/40 shadow-[0_8px_30px_rgba(22,23,27,0.06)] flex flex-col justify-between gap-4 stagger-1">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent/15 text-ink font-mono text-mono-sm" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">alt_route</span>
+                  main
+                </span>
+                <span class="font-mono text-mono-sm text-ink/70 tabular-nums" data-design-text-token="mono-sm">22 dic 2026</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-ink text-balance" data-design-text-token="headline-md">Optimización del bucle de eventos en Windows</h2>
+              <div class="flex items-center gap-3 font-mono text-mono-sm text-ink/75 tabular-nums">
+                <span data-design-text-token="mono-sm">14,280 tok</span>
+                <span>·</span>
+                <span data-design-text-token="mono-sm">$0.02</span>
+              </div>
+            </div>
+            <footer class="flex flex-wrap items-center gap-1.5 pt-3 border-t border-ink/10">
+              <button type="button" class="px-3 py-1.5 rounded-full bg-accent/15 border border-accent/40 text-ink font-body text-body-sm font-medium hover:bg-accent/25">Abrir</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Ramificar</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Renombrar</button>
+              <button type="button" aria-label="Exportar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+              </button>
+              <button type="button" aria-label="Borrar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Tarjeta 2 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-5 rounded-xl bg-paper/75 backdrop-blur-xl border border-ink/10 shadow-[0_8px_30px_rgba(22,23,27,0.05)] flex flex-col justify-between gap-4 stagger-1">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ink/5 border border-ink/10 text-ink font-mono text-mono-sm" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">alt_route</span>
+                  exp/sqlite-vec
+                </span>
+                <span class="font-mono text-mono-sm text-ink/70 tabular-nums" data-design-text-token="mono-sm">21 dic 2026</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-ink text-balance" data-design-text-token="headline-md">Migración de índice vectorial SQLite</h2>
+              <div class="flex items-center gap-3 font-mono text-mono-sm text-ink/75 tabular-nums">
+                <span data-design-text-token="mono-sm">48,910 tok</span>
+                <span>·</span>
+                <span data-design-text-token="mono-sm">$0.07</span>
+              </div>
+            </div>
+            <footer class="flex flex-wrap items-center gap-1.5 pt-3 border-t border-ink/10">
+              <button type="button" class="px-3 py-1.5 rounded-full bg-ink/5 text-ink font-body text-body-sm font-medium hover:bg-ink/10">Abrir</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Ramificar</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Renombrar</button>
+              <button type="button" aria-label="Exportar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+              </button>
+              <button type="button" aria-label="Borrar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Tarjeta 3 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-5 rounded-xl bg-paper/75 backdrop-blur-xl border border-ink/10 shadow-[0_8px_30px_rgba(22,23,27,0.05)] flex flex-col justify-between gap-4 stagger-2">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ink/5 border border-ink/10 text-ink font-mono text-mono-sm" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">alt_route</span>
+                  main
+                </span>
+                <span class="font-mono text-mono-sm text-ink/70 tabular-nums" data-design-text-token="mono-sm">20 dic 2026</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-ink text-balance" data-design-text-token="headline-md">Auditoría de permisos PowerShell 7</h2>
+              <div class="flex items-center gap-3 font-mono text-mono-sm text-ink/75 tabular-nums">
+                <span data-design-text-token="mono-sm">23,400 tok</span>
+                <span>·</span>
+                <span data-design-text-token="mono-sm">$0.03</span>
+              </div>
+            </div>
+            <footer class="flex flex-wrap items-center gap-1.5 pt-3 border-t border-ink/10">
+              <button type="button" class="px-3 py-1.5 rounded-full bg-ink/5 text-ink font-body text-body-sm font-medium hover:bg-ink/10">Abrir</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Ramificar</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Renombrar</button>
+              <button type="button" aria-label="Exportar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+              </button>
+              <button type="button" aria-label="Borrar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Tarjeta 4 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-5 rounded-xl bg-paper/75 backdrop-blur-xl border border-ink/10 shadow-[0_8px_30px_rgba(22,23,27,0.05)] flex flex-col justify-between gap-4 stagger-2">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ink/5 border border-ink/10 text-ink font-mono text-mono-sm" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">alt_route</span>
+                  feat/nim-stream
+                </span>
+                <span class="font-mono text-mono-sm text-ink/70 tabular-nums" data-design-text-token="mono-sm">19 dic 2026</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-ink text-balance" data-design-text-token="headline-md">Integración NVIDIA NIM streaming SSE</h2>
+              <div class="flex items-center gap-3 font-mono text-mono-sm text-ink/75 tabular-nums">
+                <span data-design-text-token="mono-sm">61,120 tok</span>
+                <span>·</span>
+                <span data-design-text-token="mono-sm">$0.09</span>
+              </div>
+            </div>
+            <footer class="flex flex-wrap items-center gap-1.5 pt-3 border-t border-ink/10">
+              <button type="button" class="px-3 py-1.5 rounded-full bg-ink/5 text-ink font-body text-body-sm font-medium hover:bg-ink/10">Abrir</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Ramificar</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Renombrar</button>
+              <button type="button" aria-label="Exportar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+              </button>
+              <button type="button" aria-label="Borrar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Tarjeta 5 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-5 rounded-xl bg-paper/75 backdrop-blur-xl border border-ink/10 shadow-[0_8px_30px_rgba(22,23,27,0.05)] flex flex-col justify-between gap-4 stagger-3">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ink/5 border border-ink/10 text-ink font-mono text-mono-sm" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">alt_route</span>
+                  fix/webview2
+                </span>
+                <span class="font-mono text-mono-sm text-ink/70 tabular-nums" data-design-text-token="mono-sm">18 dic 2026</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-ink text-balance" data-design-text-token="headline-md">Corrección de fugas en WebView2</h2>
+              <div class="flex items-center gap-3 font-mono text-mono-sm text-ink/75 tabular-nums">
+                <span data-design-text-token="mono-sm">19,540 tok</span>
+                <span>·</span>
+                <span data-design-text-token="mono-sm">$0.03</span>
+              </div>
+            </div>
+            <footer class="flex flex-wrap items-center gap-1.5 pt-3 border-t border-ink/10">
+              <button type="button" class="px-3 py-1.5 rounded-full bg-ink/5 text-ink font-body text-body-sm font-medium hover:bg-ink/10">Abrir</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Ramificar</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Renombrar</button>
+              <button type="button" aria-label="Exportar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+              </button>
+              <button type="button" aria-label="Borrar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Tarjeta 6 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-5 rounded-xl bg-paper/75 backdrop-blur-xl border border-ink/10 shadow-[0_8px_30px_rgba(22,23,27,0.05)] flex flex-col justify-between gap-4 stagger-3">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ink/5 border border-ink/10 text-ink font-mono text-mono-sm" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">alt_route</span>
+                  main
+                </span>
+                <span class="font-mono text-mono-sm text-ink/70 tabular-nums" data-design-text-token="mono-sm">16 dic 2026</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-ink text-balance" data-design-text-token="headline-md">Protocolo IPC de memoria compartida</h2>
+              <div class="flex items-center gap-3 font-mono text-mono-sm text-ink/75 tabular-nums">
+                <span data-design-text-token="mono-sm">31,800 tok</span>
+                <span>·</span>
+                <span data-design-text-token="mono-sm">$0.05</span>
+              </div>
+            </div>
+            <footer class="flex flex-wrap items-center gap-1.5 pt-3 border-t border-ink/10">
+              <button type="button" class="px-3 py-1.5 rounded-full bg-ink/5 text-ink font-body text-body-sm font-medium hover:bg-ink/10">Abrir</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Ramificar</button>
+              <button type="button" class="px-2.5 py-1.5 rounded-full bg-ink/5 text-ink/80 font-body text-body-sm hover:bg-ink/10">Renombrar</button>
+              <button type="button" aria-label="Exportar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+              </button>
+              <button type="button" aria-label="Borrar sesión" class="w-8 h-8 rounded-full bg-ink/5 text-ink/75 hover:bg-ink/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

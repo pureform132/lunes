@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat — L.U.N.E.S.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e05108a53fee0bda===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'paper': '#F5F3EE',
+        'ink': '#16171B',
+        'accent': '#5B6CFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-micro': ['12px', { lineHeight: '14px', letterSpacing: '0.08em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '220ms',
+        'card-stagger': '220ms',
+        'panel-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-stagger': '40ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-stagger': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .stagger-1 { animation: fadeSlideUp 220ms ease-out 40ms both; }
+    .stagger-2 { animation: fadeSlideUp 220ms ease-out 80ms both; }
+    .stagger-3 { animation: fadeSlideUp 220ms ease-out 120ms both; }
+    @media (prefers-reduced-motion: reduce) { .stagger-1, .stagger-2, .stagger-3 { animation: none; } }
+  </style>
+</head>
+<body class="bg-paper text-ink font-body antialiased selection:bg-accent/20 selection:text-ink">
+  <div class="min-h-screen flex flex-col">
+    <!-- Barra de título frameless arrastrable -->
+    <header class="h-11 px-4 flex items-center justify-between border-b border-ink/10 bg-paper/80 backdrop-blur-xl select-none sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-full bg-accent/15 border border-accent/35 flex items-center justify-center text-accent" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;">dark_mode</span>
+        </span>
+        <span class="font-headline text-title-md tracking-tight text-ink" data-design-text-token="title-md">L.U.N.E.S.</span>
+        <span class="font-mono text-mono-sm text-ink/70 bg-ink/5 px-2 py-0.5 rounded-full tabular-nums" data-design-text-token="mono-sm">v2.4</span>
+      </div>
+
+      <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-ink/5 border border-ink/10">
+        <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+        <span class="font-body text-body-sm text-ink/80" data-design-text-token="body-sm">Espacio de trabajo · C:\Users\Mateo\lunes-core</span>
+      </div>
+
+      <div class="flex items-center gap-1" aria-label="Controles de ventana">
+        <button type="button" aria-label="Minimizar" class="w-8 h-8 rounded-full hover:bg-ink/5 flex items-center justify-center text-ink/75 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+        </button>
+        <button type="button" aria-label="Maximizar" class="w-8 h-8 rounded-full hover:bg-ink/5 flex items-center justify-center text-ink/75 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">crop_square</span>
+        </button>
+        <button type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full hover:bg-ink/10 flex items-center justify-center text-ink/75 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Shell principal -->
+    <div class="flex-1 grid grid-cols-[224px_1fr] min-h-0">
+      <!-- Sidebar de navegación -->
+      <aside class="border-r border-ink/10 bg-paper/65 backdrop-blur-xl p-4 flex flex-col justify-between">
+        <nav aria-label="Navegación principal" class="flex flex-col gap-1">
+          <a href="../01-chat/Chat.html" class="flex items-center justify-between px-3 py-2 rounded-md bg-accent/15 border border-accent/35 text-ink font-medium transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">chat_bubble_outline</span>
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Chat</span>
+            </span>
+            <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+          </a>
+          <a href="../02-sesiones/Sesiones.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Sesiones</span>
+          </a>
+          <a href="../03-kanban/Kanban.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Kanban</span>
+          </a>
+          <a href="../04-memoria/Memoria.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">psychology</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Memoria</span>
+          </a>
+          <a href="../05-skills/Skills.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">extension</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Skills</span>
+          </a>
+          <a href="../06-modelos/Modelos.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">memory</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Modelos</span>
+          </a>
+          <a href="../07-permisos/Permisos.html" class="flex items-center justify-between px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Permisos</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-accent/15 text-ink font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+          </a>
+          <a href="../08-ajustes/Ajustes.html" class="flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-ink/75 hover:bg-ink/5 hover:text-ink transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Ajustes</span>
+          </a>
+        </nav>
+
+        <div class="p-3.5 rounded-md bg-paper/80 border border-ink/10 flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+            <span class="font-body text-body-sm font-medium text-ink" data-design-text-token="body-sm">Daemon conectado</span>
+          </div>
+          <span class="font-mono text-mono-sm text-ink/70" data-design-text-token="mono-sm">NVIDIA · Llama 3.3 70B</span>
+        </div>
+      </aside>
+
+      <!-- Área principal de Chat -->
+      <main class="flex flex-col min-h-0 bg-paper">
+        <!-- Cabecera de sesión con título editable -->
+        <div class="px-8 py-4 border-b border-ink/10 flex items-center justify-between gap-4 bg-paper/70 backdrop-blur-xl">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="font-label text-label-micro uppercase text-ink/70 shrink-0" data-design-text-token="label-micro">SESIÓN</span>
+            <input type="text" value="Optimización del bucle de eventos en Windows" aria-label="Título de la sesión" class="w-full max-w-xl bg-transparent border border-transparent hover:border-ink/15 focus:border-accent focus:bg-paper/90 rounded px-2.5 py-1 font-headline text-headline-md text-ink focus:outline-none focus:ring-2 focus:ring-accent/25 transition-colors duration-state-change ease-state-change">
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-mono text-mono-sm text-ink/70 tabular-nums" data-design-text-token="mono-sm">14,280 tok · rama main</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/15 border border-accent/35 text-ink font-label text-label-micro uppercase" data-design-text-token="label-micro">
+              <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" aria-hidden="true"></span>
+              EN VIVO
+            </span>
+          </div>
+        </div>
+
+        <!-- Transcript -->
+        <div class="flex-1 overflow-y-auto px-8 py-6 flex flex-col gap-6 max-w-4xl w-full mx-auto">
+          <!-- Mensaje usuario -->
+          <div class="flex justify-end stagger-1">
+            <div class="max-w-xl px-5 py-3.5 rounded-xl bg-ink text-paper shadow-[0_8px_24px_rgba(22,23,27,0.08)]">
+              <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">
+                Revisa el worker del dispatcher en Windows: cuando hay más de 40 tareas en cola, el polling de named pipes sube el uso de CPU al 18%. Propón la corrección y ejecuta la suite de pruebas.
+              </p>
+            </div>
+          </div>
+
+          <!-- Respuesta agente -->
+          <div class="flex flex-col gap-3.5 stagger-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-accent/15 border border-accent/35 flex items-center justify-center text-accent" aria-hidden="true">
+                <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">dark_mode</span>
+              </span>
+              <span class="font-label text-label-micro uppercase text-ink/70" data-design-text-token="label-micro">L.U.N.E.S. · MODO BUILD</span>
+            </div>
+
+            <!-- Razonamiento colapsable -->
+            <details open class="rounded-lg bg-paper/75 backdrop-blur-xl border border-ink/10 px-4 py-3 shadow-[0_4px_20px_rgba(22,23,27,0.04)]">
+              <summary class="cursor-pointer flex items-center justify-between list-none font-body text-body-sm font-medium text-ink/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+                <span class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">neurology</span>
+                  <span data-design-text-token="body-sm">Razonamiento del agente (1.4s)</span>
+                </span>
+                <span class="material-symbols-outlined text-[16px] text-ink/70" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="mt-2.5 pt-2.5 border-t border-ink/10 font-body text-body-sm text-ink/75 text-pretty" data-design-text-token="body-sm">
+                En Windows, <code class="font-mono text-mono-sm bg-ink/5 px-1.5 py-0.5 rounded">WaitNamedPipe</code> dentro de un <code class="font-mono text-mono-sm bg-ink/5 px-1.5 py-0.5 rounded">setInterval</code> de 50ms provoca contención de hilos. Conviene migrar a lectura asíncrona con <code class="font-mono text-mono-sm bg-ink/5 px-1.5 py-0.5 rounded">Overlapped I/O</code> y backoff exponencial de 70ms–500ms.
+              </p>
+            </details>
+
+            <!-- Tool calls con estados: check, cruz, spinner -->
+            <div class="grid grid-cols-1 gap-2.5">
+              <!-- Check -->
+              <div class="p-3.5 rounded-md bg-paper/80 backdrop-blur-xl border border-ink/10 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-7 h-7 rounded-full bg-accent/15 border border-accent/35 flex items-center justify-center text-ink shrink-0">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-mono text-mono-sm text-ink truncate" data-design-text-token="mono-sm">leer_archivo(&#34;src/dispatcher/pipe_worker.ts&#34;)</p>
+                    <p class="font-body text-body-sm text-ink/70" data-design-text-token="body-sm">214 líneas leídas · 12ms</p>
+                  </div>
+                </div>
+                <span class="font-label text-label-micro uppercase text-ink/70 shrink-0" data-design-text-token="label-micro">COMPLETADO</span>
+              </div>
+
+              <!-- Cruz (denegado/fallido) -->
+              <div class="p-3.5 rounded-md bg-paper/80 backdrop-blur-xl border border-ink/15 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-7 h-7 rounded-full bg-ink/10 border border-ink/20 flex items-center justify-center text-ink shrink-0">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-mono text-mono-sm text-ink truncate" data-design-text-token="mono-sm">escribir_archivo(&#34;config/prod.env&#34;)</p>
+                    <p class="font-body text-body-sm text-ink/70" data-design-text-token="body-sm">Bloqueado por regla de permisos (*.env)</p>
+                  </div>
+                </div>
+                <span class="font-label text-label-micro uppercase text-ink/75 shrink-0" data-design-text-token="label-micro">DENEGADO</span>
+              </div>
+
+              <!-- Spinner (en curso) -->
+              <div class="p-3.5 rounded-md bg-accent/10 backdrop-blur-xl border border-accent/35 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-7 h-7 rounded-full bg-accent/20 flex items-center justify-center text-ink shrink-0">
+                    <span class="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-mono text-mono-sm text-ink truncate" data-design-text-token="mono-sm">ejecutar_pruebas(&#34;npm test -- dispatcher&#34;)</p>
+                    <p class="font-body text-body-sm text-ink/80" data-design-text-token="body-sm">Ejecutando 18 casos de concurrencia...</p>
+                  </div>
+                </div>
+                <span class="font-label text-label-micro uppercase text-ink shrink-0" data-design-text-token="label-micro">EJECUTANDO</span>
+              </div>
+            </div>
+
+            <!-- Streaming en vivo -->
+            <div class="p-5 rounded-xl bg-paper/85 backdrop-blur-xl border border-ink/10 shadow-[0_8px_30px_rgba(22,23,27,0.05)] stagger-3">
+              <p class="font-body text-body-md text-ink text-pretty" data-design-text-token="body-md">
+                He reemplazado el bucle de sondeo activo en <code class="font-mono text-mono-sm bg-ink/5 px-1.5 py-0.5 rounded">pipe_worker.ts</code> por una cola basada en eventos de Windows I/O Completion Ports. El consumo en reposo con 50 tareas en cola bajó del 18.2% al 0.4% de CPU. Estoy verificando la suite de pruebas antes de cerrar el parche<span class="inline-block w-2 h-4 ml-1 align-middle bg-accent animate-pulse" aria-hidden="true"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Composer fijo abajo -->
+        <div class="px-8 pb-6 pt-3 bg-paper/80 backdrop-blur-xl border-t border-ink/10">
+          <div class="max-w-4xl mx-auto p-3.5 rounded-xl bg-paper/90 border border-ink/15 shadow-[0_12px_32px_rgba(22,23,27,0.06)] flex flex-col gap-3">
+            <textarea rows="2" placeholder="Escribe una instrucción para L.U.N.E.S. (Ctrl + Enter para enviar)..." aria-label="Mensaje para L.U.N.E.S." class="w-full resize-none bg-transparent border-0 p-1 font-body text-body-md text-ink placeholder:text-ink/60 focus:ring-0 focus:outline-none"></textarea>
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-ink/10">
+              <div class="flex items-center gap-2">
+                <!-- Selector de agente -->
+                <div class="inline-flex p-0.5 rounded-full bg-ink/5 border border-ink/10" role="group" aria-label="Modo de agente">
+                  <button type="button" class="px-3 py-1 rounded-full bg-accent/15 border border-accent/35 text-ink font-body text-body-sm font-medium">build</button>
+                  <button type="button" class="px-3 py-1 rounded-full text-ink/75 hover:text-ink font-body text-body-sm">plan</button>
+                </div>
+
+                <!-- Selector de modelo -->
+                <select aria-label="Modelo activo" class="rounded-full bg-ink/5 border border-ink/10 px-3 py-1 font-mono text-mono-sm text-ink focus:border-accent focus:ring-2 focus:ring-accent/25">
+                  <option value="llama-3.3-70b">nvidia / llama-3.3-70b</option>
+                  <option value="deepseek-r1">nvidia / deepseek-r1</option>
+                  <option value="qwen-2.5-coder">nvidia / qwen-2.5-coder-32b</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink/5 border border-ink/15 text-ink font-body text-body-sm font-medium hover:bg-ink/10 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stop_circle</span>
+                  <span data-design-text-token="body-sm">Abortar</span>
+                </button>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-accent/15 border border-accent/45 text-ink font-title text-title-md transition-colors duration-state-change ease-state-change hover:bg-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_upward</span>
+                  <span data-design-text-token="title-md">Enviar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

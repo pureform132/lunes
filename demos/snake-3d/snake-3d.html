@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05060f" />
+  <title>Snake 3D</title>
+  <style>
+    :root {
+      --bg: #05060f;
+      --panel: rgba(12, 18, 38, 0.72);
+      --border: rgba(94, 234, 212, 0.25);
+      --cyan: #5eead4;
+      --green: #86efac;
+      --lime: #a3e635;
+      --pink: #f472b6;
+      --orange: #ff8a4c;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #app { position: fixed; inset: 0; }
+
+    #scene {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* ============================ HUD ============================ */
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      padding: 22px 26px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 5;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
+
+    .brand-title {
+      display: block;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+      background: linear-gradient(90deg, var(--cyan), var(--green) 45%, var(--pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(94, 234, 212, 0.25));
+    }
+
+    .brand-sub {
+      display: block;
+      margin-top: 6px;
+      font-size: 10px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hud-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stat {
+      min-width: 108px;
+      padding: 10px 16px 11px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      text-align: right;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .stat-value.accent-lime { color: var(--lime); }
+    .stat-value.accent-cyan { color: var(--cyan); }
+    .stat-value.accent-pink { color: var(--pink); }
+
+    .hud-hint {
+      align-self: center;
+      margin-bottom: 2px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(8, 12, 26, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .hud-hint kbd {
+      min-width: 0;
+      height: auto;
+      padding: 0 3px;
+      border: none;
+      background: none;
+      box-shadow: none;
+      color: var(--cyan);
+      font-size: 11px;
+    }
+
+    /* ============================ OVERLAYS ============================ */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at center, rgba(6, 10, 24, 0.35), rgba(3, 4, 10, 0.84));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .panel {
+      width: min(540px, 100%);
+      padding: 34px 36px 32px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(16, 24, 48, 0.93), rgba(8, 10, 24, 0.95));
+      border: 1px solid rgba(94, 234, 212, 0.22);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 0 70px rgba(94, 234, 212, 0.08);
+      text-align: center;
+    }
+
+    .overlay:not(.hidden) .panel {
+      animation: panelIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .panel-compact { width: min(380px, 100%); }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .title {
+      margin: 0 0 10px;
+      font-size: clamp(38px, 6vw, 56px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1;
+      background: linear-gradient(100deg, var(--cyan), var(--green) 42%, var(--pink) 92%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px rgba(94, 234, 212, 0.22));
+    }
+
+    .title-small { font-size: clamp(30px, 5vw, 44px); }
+
+    .title-danger {
+      background: linear-gradient(100deg, #fb7185, #f472b6 45%, #fbbf24);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px rgba(244, 114, 182, 0.25));
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: grid;
+      gap: 8px;
+      margin: 22px 0 4px;
+      text-align: left;
+    }
+
+    .control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .keys { display: flex; gap: 6px; }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: rgba(94, 234, 212, 0.08);
+      border: 1px solid rgba(94, 234, 212, 0.3);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      color: var(--cyan);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .final-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .final-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .final-stat span {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .final-stat strong {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      margin-top: 24px;
+      padding: 14px 46px;
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #04120e;
+      background: linear-gradient(135deg, var(--cyan), var(--green));
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(94, 234, 212, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(94, 234, 212, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      filter: brightness(1.05);
+    }
+
+    .btn:active { transform: translateY(0) scale(0.98); }
+
+    .btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 4px;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #fb7185, #f59e0b);
+      color: #1a0a0a;
+      box-shadow: 0 10px 30px rgba(251, 113, 133, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 16px 40px rgba(251, 113, 133, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    @media (max-width: 640px) {
+      #hud { padding: 14px 14px 12px; }
+      .brand-title { font-size: 20px; }
+      .stat { min-width: 84px; padding: 8px 10px 9px; }
+      .stat-value { font-size: 18px; }
+      .hud-hint { font-size: 9px; padding: 6px 12px; letter-spacing: 0.1em; }
+      .panel { padding: 26px 22px 24px; }
+      .final-stats { gap: 6px; }
+      .final-stat strong { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="Tablero 3D del juego Snake 3D"></canvas>
+
+    <div id="hud">
+      <div class="hud-top">
+        <div class="brand">
+          <span class="brand-title">Snake 3D</span>
+          <span class="brand-sub">Neón · Three.js</span>
+        </div>
+        <div class="hud-stats">
+          <div class="stat">
+            <span class="stat-label">Puntuación</span>
+            <span class="stat-value accent-lime" id="score-value">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Récord</span>
+            <span class="stat-value accent-pink" id="best-value">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Velocidad</span>
+            <span class="stat-value accent-cyan" id="speed-value">x1.00</span>
+          </div>
+        </div>
+      </div>
+      <div class="hud-hint">
+        <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> o <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> · <kbd>P</kbd> pausa
+      </div>
+    </div>
+
+    <div id="overlay-start" class="overlay">
+      <div class="panel">
+        <h1 class="title">Snake 3D</h1>
+        <p class="lead">Guía a la serpiente por la cuadrícula, devora la comida y crece. Cada bocado la acelera: la pared y tu propia cola no perdonan.</p>
+        <div class="controls">
+          <div class="control">
+            <span class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+            <span>Mover la serpiente</span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+            <span>Mover (alternativa)</span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd>P</kbd><kbd>Espacio</kbd></span>
+            <span>Pausa / continuar</span>
+          </div>
+        </div>
+        <button id="btn-play" class="btn" type="button">Jugar</button>
+      </div>
+    </div>
+
+    <div id="overlay-gameover" class="overlay hidden">
+      <div class="panel">
+        <h2 class="title title-small title-danger">Game Over</h2>
+        <p class="lead" id="gameover-reason">Te estampaste.</p>
+        <div class="final-stats">
+          <div class="final-stat">
+            <span>Puntuación</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="final-stat">
+            <span>Longitud</span>
+            <strong id="final-length">3</strong>
+          </div>
+          <div class="final-stat">
+            <span>Récord</span>
+            <strong id="final-best">0</strong>
+          </div>
+        </div>
+        <button id="btn-restart" class="btn btn-danger" type="button">Reiniciar</button>
+      </div>
+    </div>
+
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="panel panel-compact">
+        <h2 class="title title-small">Pausa</h2>
+        <p class="lead">Respira. La serpiente tampoco se mueve.</p>
+        <button id="btn-resume" class="btn" type="button">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    /* =====================================================================
+       CONFIGURACIÓN
+       ===================================================================== */
+    const GRID = 21;                 // celdas por lado
+    const HALF = (GRID - 1) / 2;    // 10 -> celdas de 0 a 20
+    const START_INTERVAL = 0.19;    // segundos entre pasos al empezar
+    const MIN_INTERVAL = 0.065;     // velocidad máxima
+    const SPEED_STEP = 0.0075;      // reducción del intervalo por cada comida
+    const SCORE_PER_FOOD = 10;
+    const BEST_KEY = 'snake3d-best';
+    const CAM_OFFSET = new THREE.Vector3(0, 17.5, 18.5);
+
+    const BODY_COLOR = 0x2ee88a;
+    const BODY_EMISSIVE = 0x0b6b45;
+    const HEAD_COLOR = 0xb6ff4d;
+    const HEAD_EMISSIVE = 0x3f8f00;
+    const DEAD_BODY_EMISSIVE = 0x881122;
+    const DEAD_HEAD_EMISSIVE = 0xff2233;
+
+    /* =====================================================================
+       DOM
+       ===================================================================== */
+    const dom = {
+      canvas: document.getElementById('scene'),
+      score: document.getElementById('score-value'),
+      best: document.getElementById('best-value'),
+      speed: document.getElementById('speed-value'),
+      finalScore: document.getElementById('final-score'),
+      finalLength: document.getElementById('final-length'),
+      finalBest: document.getElementById('final-best'),
+      gameOverReason: document.getElementById('gameover-reason'),
+      overlayStart: document.getElementById('overlay-start'),
+      overlayGameOver: document.getElementById('overlay-gameover'),
+      overlayPause: document.getElementById('overlay-pause'),
+      btnPlay: document.getElementById('btn-play'),
+      btnRestart: document.getElementById('btn-restart'),
+      btnResume: document.getElementById('btn-resume'),
+    };
+
+    /* =====================================================================
+       RENDERER, ESCENA Y CÁMARA
+       ===================================================================== */
+    const renderer = new THREE.WebGLRenderer({
+      canvas: dom.canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene = new THREE.Scene();
+    scene.background = makeBackgroundTexture();
+    scene.fog = new THREE.Fog(0x05060f, 34, 78);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 17.5, 18.5);
+    camera.lookAt(0, 0, 0);
+
+    function makeBackgroundTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return new THREE.Color(0x05060f);
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 512);
+      gradient.addColorStop(0, '#0a1230');
+      gradient.addColorStop(0.45, '#070a1a');
+      gradient.addColorStop(1, '#03040a');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 512, 512);
+
+      const glow = ctx.createRadialGradient(256, 210, 10, 256, 210, 320);
+      glow.addColorStop(0, 'rgba(60, 130, 255, 0.35)');
+      glow.addColorStop(0.5, 'rgba(94, 234, 212, 0.08)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 512, 512);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    }
+
+    /* =====================================================================
+       LUCES
+       ===================================================================== */
+    const hemiLight = new THREE.HemisphereLight(0x7fb2ff, 0x0a0a1e, 0.8);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.4);
+    sunLight.position.set(14, 26, 12);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 80;
+    sunLight.shadow.camera.left = -18;
+    sunLight.shadow.camera.right = 18;
+    sunLight.shadow.camera.top = 18;
+    sunLight.shadow.camera.bottom = -18;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.02;
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+
+    const rimCyan = new THREE.DirectionalLight(0x00e5ff, 0.9);
+    rimCyan.position.set(-16, 9, -12);
+    scene.add(rimCyan);
+
+    const rimPink = new THREE.DirectionalLight(0xff4fd8, 0.75);
+    rimPink.position.set(16, 7, -14);
+    scene.add(rimPink);
+
+    /* =====================================================================
+       TABLERO
+       ===================================================================== */
+    const boardGroup = new THREE.Group();
+    scene.add(boardGroup);
+
+    const platform = new THREE.Mesh(
+      new THREE.BoxGeometry(GRID + 1, 0.7, GRID + 1),
+      new THREE.MeshStandardMaterial({ color: 0x0b1026, roughness: 0.55, metalness: 0.4 })
+    );
+    platform.position.y = -0.36;
+    platform.receiveShadow = true;
+    platform.castShadow = true;
+    boardGroup.add(platform);
+
+    const surface = new THREE.Mesh(
+      new THREE.PlaneGeometry(GRID, GRID),
+      new THREE.MeshStandardMaterial({ color: 0x0d1430, roughness: 0.82, metalness: 0.15 })
+    );
+    surface.rotation.x = -Math.PI / 2;
+    surface.position.y = 0.002;
+    surface.receiveShadow = true;
+    boardGroup.add(surface);
+
+    const gridHelper = new THREE.GridHelper(GRID, GRID, 0x3a7bff, 0x1b2a55);
+    gridHelper.position.y = 0.014;
+    if (gridHelper.material) {
+      gridHelper.material.transparent = true;
+      gridHelper.material.opacity = 0.6;
+    }
+    boardGroup.add(gridHelper);
+
+    // Muros perimetrales
+    const wallMaterial = new THREE.MeshStandardMaterial({
+      color: 0x101a3a,
+      emissive: 0x1b4dff,
+      emissiveIntensity: 0.6,
+      roughness: 0.35,
+      metalness: 0.6,
+    });
+    const wallHeight = 0.6;
+    const wallThickness = 0.5;
+    const wallLength = GRID + 1;
+    const wallOffset = GRID / 2 + wallThickness / 2;
+
+    const wallXGeometry = new THREE.BoxGeometry(wallThickness, wallHeight, wallLength);
+    const wallZGeometry = new THREE.BoxGeometry(wallLength, wallHeight, wallThickness);
+
+    const wallPositions = [
+      { geo: wallZGeometry, x: 0, z: -wallOffset },
+      { geo: wallZGeometry, x: 0, z: wallOffset },
+      { geo: wallXGeometry, x: -wallOffset, z: 0 },
+      { geo: wallXGeometry, x: wallOffset, z: 0 },
+    ];
+
+    for (const spec of wallPositions) {
+      const wall = new THREE.Mesh(spec.geo, wallMaterial);
+      wall.position.set(spec.x, wallHeight / 2, spec.z);
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      boardGroup.add(wall);
+    }
+
+    // Suelo exterior para recibir sombras y dar profundidad
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(46, 64),
+      new THREE.MeshStandardMaterial({ color: 0x05060f, roughness: 1, metalness: 0 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.72;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Partículas ambientales
+    const particles = createParticles();
+    scene.add(particles);
+
+    function createParticles() {
+      const count = 420;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const radius = 18 + Math.random() * 32;
+        const angle = Math.random() * Math.PI * 2;
+        const height = 2 + Math.random() * 26;
+        positions[i * 3] = Math.cos(angle) * radius;
+        positions[i * 3 + 1] = height;
+        positions[i * 3 + 2] = Math.sin(angle) * radius;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const material = new THREE.PointsMaterial({
+        color: 0x8fb7ff,
+        size: 0.16,
+        transparent: true,
+        opacity: 0.7,
+        sizeAttenuation: true,
+        depthWrite: false,
+      });
+      return new THREE.Points(geometry, material);
+    }
+
+    /* =====================================================================
+       SERPIENTE (VISUAL)
+       ===================================================================== */
+    const snakeGroup = new THREE.Group();
+    scene.add(snakeGroup);
+
+    const bodyGeometry = new THREE.SphereGeometry(0.38, 24, 18);
+    const headGeometry = new THREE.SphereGeometry(0.45, 28, 22);
+
+    const bodyMaterial = new THREE.MeshStandardMaterial({
+      color: BODY_COLOR,
+      emissive: BODY_EMISSIVE,
+      emissiveIntensity: 0.6,
+      roughness: 0.32,
+      metalness: 0.25,
+    });
+
+    const headMaterial = new THREE.MeshStandardMaterial({
+      color: HEAD_COLOR,
+      emissive: HEAD_EMISSIVE,
+      emissiveIntensity: 0.7,
+      roughness: 0.28,
+      metalness: 0.3,
+    });
+
+    const headMesh = new THREE.Mesh(headGeometry, headMaterial);
+    headMesh.castShadow = true;
+    headMesh.receiveShadow = true;
+    headMesh.scale.set(1, 0.9, 1);
+    snakeGroup.add(headMesh);
+
+    // Ojos
+    const eyeGeometry = new THREE.SphereGeometry(0.1, 16, 12);
+    const eyeMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.5,
+      roughness: 0.2,
+    });
+    const pupilGeometry = new THREE.SphereGeometry(0.05, 12, 10);
+    const pupilMaterial = new THREE.MeshBasicMaterial({ color: 0x05060f });
+
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+      eye.position.set(0.17 * side, 0.14, 0.34);
+      const pupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+      pupil.position.set(0, 0, 0.075);
+      eye.add(pupil);
+      headMesh.add(eye);
+    }
+
+    // Lengua
+    const tongue = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, 0.04, 0.28),
+      new THREE.MeshStandardMaterial({
+        color: 0xff3b6b,
+        emissive: 0xff2a5c,
+        emissiveIntensity: 0.8,
+        roughness: 0.4,
+      })
+    );
+    tongue.position.set(0, -0.08, 0.56);
+    headMesh.add(tongue);
+
+    const bodyPool = [];
+    const headTarget = new THREE.Vector3();
+    let targetRotY = 0;
+
+    function ensureBodyPool(count) {
+      while (bodyPool.length < count) {
+        const mesh = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.visible = false;
+        snakeGroup.add(mesh);
+        bodyPool.push({ mesh, target: new THREE.Vector3() });
+      }
+    }
+
+    /* =====================================================================
+       COMIDA (VISUAL)
+       ===================================================================== */
+    const foodGroup = new THREE.Group();
+    const foodMesh = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.42, 0),
+      new THREE.MeshStandardMaterial({
+        color: 0xff6a3d,
+        emissive: 0xff3d1a,
+        emissiveIntensity: 0.9,
+        roughness: 0.25,
+        metalness: 0.2,
+        flatShading: true,
+      })
+    );
+    foodMesh.castShadow = true;
+    foodMesh.receiveShadow = true;
+    foodGroup.add(foodMesh);
+
+    const foodLight = new THREE.PointLight(0xff6a3d, 8, 9, 2);
+    foodLight.position.y = 0.3;
+    foodGroup.add(foodLight);
+    scene.add(foodGroup);
+
+    /* =====================================================================
+       ESTADO DEL JUEGO
+       ===================================================================== */
+    const state = {
+      mode: 'start',   // 'start' | 'playing' | 'paused' | 'gameover'
+      score: 0,
+      best: loadBest(),
+      eaten: 0,
+    };
+
+    let snake = [];
+    let dir = { x: 1, z: 0 };
+    let pendingDirs = [];
+    let food = { x: 0, z: 0 };
+    let stepInterval = START_INTERVAL;
+    let accumulator = 0;
+    let gameOverTimer = null;
+
+    const camLook = new THREE.Vector3(0, 0, 0);
+    const camLookGoal = new THREE.Vector3(0, 0, 0);
+
+    /* =====================================================================
+       UTILIDADES
+       ===================================================================== */
+    function cellToWorld(x, z, y = 0) {
+      return new THREE.Vector3(x - HALF, y, z - HALF);
+    }
+
+    function loadBest() {
+      try {
+        const value = parseInt(localStorage.getItem(BEST_KEY) || '0', 10);
+        return Number.isFinite(value) ? value : 0;
+      } catch (error) {
+        return 0;
+      }
+    }
+
+    function saveBest(value) {
+      try {
+        localStorage.setItem(BEST_KEY, String(value));
+      } catch (error) {
+        /* almacenamiento no disponible: seguimos sin récord persistente */
+      }
+    }
+
+    function show(el) { el.classList.remove('hidden'); }
+    function hide(el) { el.classList.add('hidden'); }
+
+    function lerpAngle(from, to, t) {
+      let delta = ((to - from + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      return from + delta * t;
+    }
+
+    /* =====================================================================
+       AUDIO (WebAudio, sin archivos externos)
+       ===================================================================== */
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return;
+      }
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      } catch (error) {
+        audioCtx = null;
+      }
+    }
+
+    function playTone(frequency, duration, type = 'sine', volume = 0.06, delay = 0) {
+      if (!audioCtx) return;
+      try {
+        const start = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(volume, start);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+      } catch (error) {
+        /* audio no crítico */
+      }
+    }
+
+    /* =====================================================================
+       HUD
+       ===================================================================== */
+    function updateHUD() {
+      dom.score.textContent = String(state.score);
+      dom.best.textContent = String(state.best);
+      const multiplier = START_INTERVAL / stepInterval;
+      dom.speed.textContent = 'x' + multiplier.toFixed(2);
+    }
+
+    /* =====================================================================
+       LÓGICA DEL JUEGO
+       ===================================================================== */
+    function spawnFood() {
+      const occupied = new Set();
+      for (const cell of snake) occupied.add(cell.x + ',' + cell.z);
+
+      const free = [];
+      for (let x = 0; x < GRID; x++) {
+        for (let z = 0; z < GRID; z++) {
+          if (!occupied.has(x + ',' + z)) free.push({ x, z });
+        }
+      }
+
+      if (free.length === 0) {
+        foodGroup.visible = false;
+        return false;
+      }
+
+      food = free[Math.floor(Math.random() * free.length)];
+      const pos = cellToWorld(food.x, food.z, 0.55);
+      foodGroup.position.set(pos.x, pos.y, pos.z);
+      foodGroup.visible = true;
+      return true;
+    }
+
+    function syncSnakeVisuals(snap = false) {
+      const bodyCount = snake.length - 1;
+      ensureBodyPool(bodyCount);
+
+      for (let i = 0; i < bodyPool.length; i++) {
+        const item = bodyPool[i];
+        if (i < bodyCount) {
+          const wasVisible = item.mesh.visible;
+          item.mesh.visible = true;
+          const cell = snake[i + 1];
+          const scale = Math.max(0.72, 1 - i * 0.018);
+          const pos = cellToWorld(cell.x, cell.z, 0.342 * scale);
+          item.target.copy(pos);
+          item.mesh.scale.set(scale, scale * 0.9, scale);
+          if (snap || !wasVisible) item.mesh.position.copy(pos);
+        } else {
+          item.mesh.visible = false;
+        }
+      }
+
+      const headPos = cellToWorld(snake[0].x, snake[0].z, 0.4);
+      headTarget.copy(headPos);
+      if (snap) headMesh.position.copy(headPos);
+
+      targetRotY = Math.atan2(dir.x, dir.z);
+      if (snap) headMesh.rotation.y = targetRotY;
+    }
+
+    function resetGame() {
+      if (gameOverTimer) {
+        clearTimeout(gameOverTimer);
+        gameOverTimer = null;
+      }
+
+      const cx = Math.floor(GRID / 2);
+      const cz = Math.floor(GRID / 2);
+
+      // Serpiente inicial de 3 segmentos mirando hacia +X
+      snake = [
+        { x: cx, z: cz },
+        { x: cx - 1, z: cz },
+        { x: cx - 2, z: cz },
+      ];
+      dir = { x: 1, z: 0 };
+      pendingDirs = [];
+      state.score = 0;
+      state.eaten = 0;
+      stepInterval = START_INTERVAL;
+      accumulator = 0;
+
+      // Restaurar materiales
+      headMaterial.emissive.setHex(HEAD_EMISSIVE);
+      headMaterial.emissiveIntensity = 0.7;
+      headMaterial.color.setHex(HEAD_COLOR);
+      bodyMaterial.emissive.setHex(BODY_EMISSIVE);
+      bodyMaterial.emissiveIntensity = 0.6;
+      bodyMaterial.color.setHex(BODY_COLOR);
+
+      spawnFood();
+      syncSnakeVisuals(true);
+      updateHUD();
+
+      // Cámara centrada en la posición inicial
+      const headPos = cellToWorld(snake[0].x, snake[0].z, 0);
+      camLook.set(headPos.x * 0.55, 0, headPos.z * 0.55);
+      camLookGoal.copy(camLook);
+      camera.position.set(camLook.x + CAM_OFFSET.x, CAM_OFFSET.y, camLook.z + CAM_OFFSET.z);
+      camera.lookAt(camLook);
+    }
+
+    function startGame() {
+      hide(dom.overlayStart);
+      hide(dom.overlayGameOver);
+      hide(dom.overlayPause);
+      resetGame();
+      state.mode = 'playing';
+      lastTime = performance.now();
+      ensureAudio();
+      playTone(523.25, 0.09, 'triangle', 0.05);
+      playTone(783.99, 0.12, 'triangle', 0.05, 0.08);
+    }
+
+    function togglePause() {
+      if (state.mode === 'playing') {
+        state.mode = 'paused';
+        show(dom.overlayPause);
+      } else if (state.mode === 'paused') {
+        state.mode = 'playing';
+        hide(dom.overlayPause);
+        lastTime = performance.now();
+        accumulator = 0;
+      }
+    }
+
+    function endGame(reason) {
+      state.mode = 'gameover';
+      accumulator = 0;
+
+      // Flash de derrota en los materiales
+      headMaterial.emissive.setHex(DEAD_HEAD_EMISSIVE);
+      headMaterial.emissiveIntensity = 1.3;
+      headMaterial.color.setHex(0xff5a6a);
+      bodyMaterial.emissive.setHex(DEAD_BODY_EMISSIVE);
+      bodyMaterial.emissiveIntensity = 1.0;
+
+      playTone(220, 0.22, 'sawtooth', 0.06);
+      playTone(146.83, 0.42, 'sawtooth', 0.05, 0.16);
+
+      if (gameOverTimer) clearTimeout(gameOverTimer);
+      gameOverTimer = setTimeout(() => {
+        gameOverTimer = null;
+        if (state.mode !== 'gameover') return;
+        dom.finalScore.textContent = String(state.score);
+        dom.finalLength.textContent = String(snake.length);
+        dom.finalBest.textContent = String(state.best);
+        dom.gameOverReason.textContent = reason;
+        show(dom.overlayGameOver);
+      }, 420);
+    }
+
+    function stepGame() {
+      // Consumir la siguiente dirección válida (nada de giros de 180 grados)
+      while (pendingDirs.length > 0) {
+        const next = pendingDirs.shift();
+        if (next.x === dir.x && next.z === dir.z) continue;
+        if (next.x === -dir.x && next.z === -dir.z) continue;
+        dir = next;
+        break;
+      }
+
+      const head = snake[0];
+      const nx = head.x + dir.x;
+      const nz = head.z + dir.z;
+
+      // Colisión con las paredes
+      if (nx < 0 || nx >= GRID || nz < 0 || nz >= GRID) {
+        endGame('Te estampaste contra la pared. La pared sigue ahí.');
+        return;
+      }
+
+      const willGrow = nx === food.x && nz === food.z;
+
+      // Colisión con el propio cuerpo (la cola se moverá si no crece)
+      const bodyLimit = willGrow ? snake.length : snake.length - 1;
+      for (let i = 0; i < bodyLimit; i++) {
+        if (snake[i].x === nx && snake[i].z === nz) {
+          endGame('Te mordiste tu propia cola. Clásico.');
+          return;
+        }
+      }
+
+      snake.unshift({ x: nx, z: nz });
+
+      if (willGrow) {
+        state.score += SCORE_PER_FOOD;
+        state.eaten += 1;
+        stepInterval = Math.max(MIN_INTERVAL, START_INTERVAL - state.eaten * SPEED_STEP);
+        if (state.score > state.best) {
+          state.best = state.score;
+          saveBest(state.best);
+        }
+        playTone(660 + Math.min(state.eaten, 12) * 28, 0.08, 'triangle', 0.07);
+        playTone(990 + Math.min(state.eaten, 12) * 28, 0.08, 'sine', 0.04, 0.05);
+
+        const spawned = spawnFood();
+        syncSnakeVisuals();
+        updateHUD();
+
+        if (!spawned) {
+          endGame('¡Tablero completo! Esto ya es arte.');
+        }
+        return;
+      }
+
+      snake.pop();
+      syncSnakeVisuals();
+      updateHUD();
+    }
+
+    /* =====================================================================
+       ENTRADA
+       ===================================================================== */
+    const KEY_DIRS = {
+      ArrowUp: { x: 0, z: -1 },
+      ArrowDown: { x: 0, z: 1 },
+      ArrowLeft: { x: -1, z: 0 },
+      ArrowRight: { x: 1, z: 0 },
+      w: { x: 0, z: -1 },
+      s: { x: 0, z: 1 },
+      a: { x: -1, z: 0 },
+      d: { x: 1, z: 0 },
+    };
+
+    function queueDirection(direction) {
+      const last = pendingDirs.length > 0 ? pendingDirs[pendingDirs.length - 1] : dir;
+      if (direction.x === last.x && direction.z === last.z) return;
+      if (direction.x === -last.x && direction.z === -last.z) return;
+      if (pendingDirs.length >= 2) return;
+      pendingDirs.push(direction);
+    }
+
+    window.addEventListener('keydown', (event) => {
+      const key = event.key;
+      const normalized = key.length === 1 ? key.toLowerCase() : key;
+
+      // Evitar scroll con flechas y espacio
+      if (key.startsWith('Arrow') || key === ' ') event.preventDefault();
+
+      if (normalized === 'p' || key === 'Escape') {
+        togglePause();
+        return;
+      }
+
+      if (key === 'Enter' || key === ' ') {
+        if (state.mode === 'start') {
+          startGame();
+        } else if (state.mode === 'gameover') {
+          if (!dom.overlayGameOver.classList.contains('hidden')) startGame();
+        } else if (state.mode === 'paused') {
+          togglePause();
+        } else if (key === ' ') {
+          togglePause();
+        }
+        return;
+      }
+
+      const direction = KEY_DIRS[normalized];
+      if (!direction) return;
+
+      if (state.mode === 'start') startGame();
+      if (state.mode !== 'playing') return;
+      queueDirection(direction);
+    }, { passive: false });
+
+    dom.btnPlay.addEventListener('click', () => {
+      dom.btnPlay.blur();
+      startGame();
+    });
+
+    dom.btnRestart.addEventListener('click', () => {
+      dom.btnRestart.blur();
+      startGame();
+    });
+
+    dom.btnResume.addEventListener('click', () => {
+      dom.btnResume.blur();
+      togglePause();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    /* =====================================================================
+       BUCLE DE RENDER
+       ===================================================================== */
+    let lastTime = performance.now();
+    let elapsed = 0;
+
+    function updateCamera(dt) {
+      const head = snake.length > 0 ? snake[0] : { x: HALF, z: HALF };
+      const headPos = cellToWorld(head.x, head.z, 0);
+      camLookGoal.set(headPos.x * 0.55, 0, headPos.z * 0.55);
+
+      const factor = 1 - Math.exp(-3.2 * dt);
+      camLook.lerp(camLookGoal, factor);
+
+      camera.position.set(camLook.x + CAM_OFFSET.x, CAM_OFFSET.y, camLook.z + CAM_OFFSET.z);
+      camera.lookAt(camLook);
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+      elapsed += dt;
+
+      // Avance lógico de la serpiente con acumulador
+      if (state.mode === 'playing') {
+        accumulator += dt;
+        let guard = 0;
+        while (accumulator >= stepInterval && state.mode === 'playing' && guard < 4) {
+          accumulator -= stepInterval;
+          stepGame();
+          guard++;
+        }
+        if (state.mode !== 'playing') accumulator = 0;
+      }
+
+      // Animación de la comida
+      if (foodGroup.visible) {
+        foodGroup.rotation.y = elapsed * 1.8;
+        foodGroup.position.y = 0.55 + Math.sin(elapsed * 3.2) * 0.1;
+        foodMesh.rotation.x = elapsed * 1.2;
+        foodLight.intensity = 7 + Math.sin(elapsed * 6) * 2;
+      }
+
+      // Lengua de la serpiente
+      const flick = (Math.sin(elapsed * 9) > 0.55) ? 1 : 0.35;
+      tongue.scale.z = flick;
+      tongue.position.z = 0.5 + 0.08 * flick;
+
+      // Interpolación suave de los segmentos
+      const posFactor = 1 - Math.exp(-18 * dt);
+      headMesh.position.lerp(headTarget, posFactor);
+      headMesh.rotation.y = lerpAngle(headMesh.rotation.y, targetRotY, 1 - Math.exp(-22 * dt));
+
+      for (const item of bodyPool) {
+        if (!item.mesh.visible) continue;
+        item.mesh.position.lerp(item.target, posFactor);
+      }
+
+      // Ambiente
+      particles.rotation.y = elapsed * 0.01;
+
+      updateCamera(dt);
+      renderer.render(scene, camera);
+    }
+
+    /* =====================================================================
+       INICIO
+       ===================================================================== */
+    resetGame();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

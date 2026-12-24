@@ -1,0 +1,209 @@
+/*
+ * L.U.N.E.S. · sistema de diseño «jardín japonés retro-terminal»
+ * Bonsái + cerezo (sakura) sobre washi paper (claro) o ciruela nocturno (oscuro).
+ * Paleta obligatoria:
+ *   Oscuro : paper #120d14 · ink #f3e9df · sakura #ff9ec4 / #ffc4dc / #d4558a
+ *             musgo #a3c47c / #5d8a4f / #2f4a2c · madera #8a5a3a / #5a3a24
+ *             dorado #e8c27a · error #ff7b7b · éxito #8fd694
+ *   Claro  : paper #f3ebdc · ink #2a1c20 · sakura #d6487f / #b03364 / #7e2248
+ *             musgo #4f7a45 / #355a30 · madera #7a4a2a / #4e2e18
+ *             dorado #a8751b · error #b42318 · éxito #2f7d3a
+ * Los nombres históricos (--ink-XX, --accent-XX, --glass*, --shadow*, --radius*, --ease*,
+ * --dur*) se conservan para que todas las vistas cambien solas.
+ */
+:root {
+  color-scheme: light;
+
+  /* Superficies · washi paper */
+  --paper: #f3ebdc;
+  --paper-1: #f8f1e5;
+  --paper-2: #fbf6ec;
+  --paper-3: #efe4d0;
+
+  /* Tinta */
+  --ink: #2a1c20;
+
+  /* Acento sakura */
+  --accent: #d6487f;
+  --accent-ink: #b03364;
+  --accent-deep: #7e2248;
+
+  /* Semántica de jardín */
+  --sakura: #d6487f;
+  --sakura-soft: #e98cb0;
+  --sakura-deep: #7e2248;
+  --moss: #4f7a45;
+  --moss-deep: #355a30;
+  --moss-dark: #24401f;
+  --wood: #7a4a2a;
+  --wood-dark: #4e2e18;
+  --gold: #a8751b;
+  --danger: #b42318;
+  --success: #2f7d3a;
+  --link: #1f5f9e;
+  --code: #8a5a00;
+  --file: #2f6b3a;
+
+  /* Cielo del jardín (día) y bordes de panel */
+  --garden-sky: #f7efe1;
+  --garden-sky-deep: #e6d6bc;
+  --panel-border: rgba(42, 28, 32, 0.14);
+  --panel-border-soft: rgba(42, 28, 32, 0.08);
+  --scrim: rgba(32, 20, 24, 0.36);
+
+  /* Derivados de tinta por mezcla */
+  --ink-04: rgba(42, 28, 32, 0.04);
+  --ink-05: rgba(42, 28, 32, 0.05);
+  --ink-06: rgba(42, 28, 32, 0.06);
+  --ink-08: rgba(42, 28, 32, 0.08);
+  --ink-10: rgba(42, 28, 32, 0.1);
+  --ink-12: rgba(42, 28, 32, 0.12);
+  --ink-15: rgba(42, 28, 32, 0.15);
+  --ink-20: rgba(42, 28, 32, 0.2);
+  --ink-25: rgba(42, 28, 32, 0.25);
+  --ink-30: rgba(42, 28, 32, 0.3);
+  --ink-40: rgba(42, 28, 32, 0.4);
+  --ink-50: rgba(42, 28, 32, 0.5);
+  --ink-55: rgba(42, 28, 32, 0.55);
+  --ink-60: rgba(42, 28, 32, 0.6);
+  --ink-65: rgba(42, 28, 32, 0.65);
+  --ink-70: rgba(42, 28, 32, 0.7);
+  --ink-75: rgba(42, 28, 32, 0.75);
+  --ink-90: rgba(42, 28, 32, 0.9);
+
+  /* Derivados de sakura por mezcla */
+  --accent-05: rgba(214, 72, 127, 0.05);
+  --accent-08: rgba(214, 72, 127, 0.08);
+  --accent-10: rgba(214, 72, 127, 0.1);
+  --accent-16: rgba(214, 72, 127, 0.16);
+  --accent-24: rgba(214, 72, 127, 0.24);
+  --accent-40: rgba(214, 72, 127, 0.4);
+  --accent-60: rgba(214, 72, 127, 0.6);
+
+  /* Cristal · paneles washi opacos sobre el canvas */
+  --glass: rgba(251, 246, 236, 0.9);
+  --glass-strong: rgba(251, 246, 236, 0.96);
+  --glass-border: rgba(42, 28, 32, 0.14);
+  --glass-highlight: #ffffff;
+
+  /* Sombras suaves */
+  --shadow-xs: 0 1px 2px rgba(42, 28, 32, 0.06);
+  --shadow-sm: 0 1px 2px rgba(42, 28, 32, 0.05), 0 4px 10px rgba(42, 28, 32, 0.06);
+  --shadow-md: 0 2px 6px rgba(42, 28, 32, 0.06), 0 12px 28px rgba(42, 28, 32, 0.1);
+  --shadow-lg: 0 8px 24px rgba(42, 28, 32, 0.1), 0 28px 70px rgba(42, 28, 32, 0.16);
+  --shadow-accent: 0 6px 20px rgba(214, 72, 127, 0.24);
+
+  /* Tipografía · editorial de jardín
+   * Display: Sitka Display (serif óptica de Windows 11; respaldo Palatino Linotype,
+   * Constantia y Georgia, todas presentes en C:\Windows\Fonts).
+   * Texto: Segoe UI Variable Text. Mono: Cascadia Code. */
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Sitka Display', 'Sitka', 'Palatino Linotype', 'Constantia', Georgia, serif;
+  --font-mono: 'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, 'SF Mono', monospace;
+  --tracking-display: -0.03em;
+  --tracking-eyebrow: 0.18em;
+
+  /* Texto sobre sakura plena (botones accent, focos sobre rosa) */
+  --inverse-text: #fff8f0;
+
+  /* Cerámica del bonsái (BonsaiMark): maceta clara en ambos temas */
+  --ceramic: #e6d5bc;
+  --ceramic-light: #fbf3e6;
+  --ceramic-shade: #b79d7d;
+
+  /* Radios */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-pill: 999px;
+
+  /* Motion funcional 90/180/300 ms */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 90ms;
+  --dur-base: 180ms;
+  --dur-slow: 300ms;
+
+  --titlebar-h: 44px;
+  --sidebar-w: 244px;
+}
+
+/* Modo oscuro · jardín nocturno de ciruela con cerezo en flor */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #120d14;
+  --paper-1: #1a121d;
+  --paper-2: #221828;
+  --paper-3: #2a1e31;
+
+  --ink: #f3e9df;
+
+  --inverse-text: #1a1218;
+
+  --accent: #ff9ec4;
+  --accent-ink: #ffc4dc;
+  --accent-deep: #d4558a;
+
+  --sakura: #ff9ec4;
+  --sakura-soft: #ffc4dc;
+  --sakura-deep: #d4558a;
+  --moss: #a3c47c;
+  --moss-deep: #5d8a4f;
+  --moss-dark: #2f4a2c;
+  --wood: #8a5a3a;
+  --wood-dark: #5a3a24;
+  --gold: #e8c27a;
+  --danger: #ff7b7b;
+  --success: #8fd694;
+  --link: #7fc8ff;
+  --code: #f2c879;
+  --file: #9be0b0;
+
+  --garden-sky: #1e1424;
+  --garden-sky-deep: #0c080f;
+  --panel-border: rgba(255, 158, 196, 0.14);
+  --panel-border-soft: rgba(243, 233, 223, 0.08);
+  --scrim: rgba(6, 3, 8, 0.62);
+
+  --ink-04: rgba(243, 233, 223, 0.04);
+  --ink-05: rgba(243, 233, 223, 0.05);
+  --ink-06: rgba(243, 233, 223, 0.06);
+  --ink-08: rgba(243, 233, 223, 0.08);
+  --ink-10: rgba(243, 233, 223, 0.1);
+  --ink-12: rgba(243, 233, 223, 0.12);
+  --ink-15: rgba(243, 233, 223, 0.15);
+  --ink-20: rgba(243, 233, 223, 0.2);
+  --ink-25: rgba(243, 233, 223, 0.25);
+  --ink-30: rgba(243, 233, 223, 0.3);
+  --ink-40: rgba(243, 233, 223, 0.4);
+  --ink-50: rgba(243, 233, 223, 0.5);
+  --ink-55: rgba(243, 233, 223, 0.55);
+  --ink-60: rgba(243, 233, 223, 0.6);
+  --ink-65: rgba(243, 233, 223, 0.65);
+  --ink-70: rgba(243, 233, 223, 0.7);
+  --ink-75: rgba(243, 233, 223, 0.75);
+  --ink-90: rgba(243, 233, 223, 0.9);
+
+  --accent-05: rgba(255, 158, 196, 0.05);
+  --accent-08: rgba(255, 158, 196, 0.08);
+  --accent-10: rgba(255, 158, 196, 0.1);
+  --accent-16: rgba(255, 158, 196, 0.16);
+  --accent-24: rgba(255, 158, 196, 0.24);
+  --accent-40: rgba(255, 158, 196, 0.4);
+  --accent-60: rgba(255, 158, 196, 0.6);
+
+  --glass: rgba(26, 18, 29, 0.9);
+  --glass-strong: rgba(34, 24, 40, 0.96);
+  --glass-border: rgba(255, 158, 196, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.36);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.34), 0 12px 28px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.44), 0 28px 70px rgba(0, 0, 0, 0.56);
+  --shadow-accent: 0 6px 20px rgba(0, 0, 0, 0.5);
+}

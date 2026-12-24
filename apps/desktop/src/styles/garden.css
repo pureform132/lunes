@@ -1,0 +1,12 @@
+/* ── Fondo de jardín japonés (canvas pixel-art) ──────────────── */
+.garden-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  user-select: none;
+  image-rendering: pixelated;
+}

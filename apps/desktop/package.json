@@ -1,0 +1,53 @@
+{
+  "name": "lunes-desktop",
+  "productName": "L.U.N.E.S.",
+  "version": "1.0.0",
+  "private": true,
+  "description": "L.U.N.E.S. desktop client for the local neural execution server",
+  "author": "L.U.N.E.S.",
+  "license": "MIT",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:electron": "tsc -p tsconfig.node.json",
+    "build": "npm run typecheck && npm run build:electron && vite build",
+    "start": "electron .",
+    "screenshot": "npm run build && electron scripts/screenshot.cjs",
+    "dist": "npm run build && electron-builder --win"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "build": {
+    "appId": "com.lunes.desktop",
+    "productName": "LUNES",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../dist/lunes.exe",
+        "to": "lunes.exe"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
+  }
+}

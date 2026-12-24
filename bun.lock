@@ -1,0 +1,122 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "lunes",
+      "devDependencies": {
+        "@types/bun": "latest",
+        "@types/node": "^22.10.0",
+        "typescript": "^5.7.0",
+      },
+    },
+    "packages/adia": {
+      "name": "@lunes/adia",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lunes/core": "workspace:*",
+      },
+    },
+    "packages/app": {
+      "name": "@lunes/app",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lunes/adia": "workspace:*",
+        "@lunes/autoskills": "workspace:*",
+        "@lunes/core": "workspace:*",
+        "@lunes/kanban": "workspace:*",
+        "@lunes/memory": "workspace:*",
+      },
+    },
+    "packages/autoskills": {
+      "name": "@lunes/autoskills",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lunes/core": "workspace:*",
+      },
+    },
+    "packages/cli": {
+      "name": "@lunes/cli",
+      "version": "0.1.0",
+      "bin": {
+        "lunes": "./src/main.ts",
+      },
+      "dependencies": {
+        "@lunes/adia": "workspace:*",
+        "@lunes/app": "workspace:*",
+        "@lunes/core": "workspace:*",
+        "@lunes/memory": "workspace:*",
+        "@lunes/server": "workspace:*",
+        "@lunes/tui": "workspace:*",
+      },
+    },
+    "packages/core": {
+      "name": "@lunes/core",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/bun": "latest",
+      },
+    },
+    "packages/kanban": {
+      "name": "@lunes/kanban",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lunes/core": "workspace:*",
+      },
+    },
+    "packages/memory": {
+      "name": "@lunes/memory",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lunes/core": "workspace:*",
+      },
+    },
+    "packages/server": {
+      "name": "@lunes/server",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lunes/adia": "workspace:*",
+        "@lunes/app": "workspace:*",
+        "@lunes/core": "workspace:*",
+      },
+    },
+    "packages/tui": {
+      "name": "@lunes/tui",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lunes/app": "workspace:*",
+        "@lunes/autoskills": "workspace:*",
+        "@lunes/core": "workspace:*",
+      },
+    },
+  },
+  "packages": {
+    "@lunes/adia": ["@lunes/adia@workspace:packages/adia"],
+
+    "@lunes/app": ["@lunes/app@workspace:packages/app"],
+
+    "@lunes/autoskills": ["@lunes/autoskills@workspace:packages/autoskills"],
+
+    "@lunes/cli": ["@lunes/cli@workspace:packages/cli"],
+
+    "@lunes/core": ["@lunes/core@workspace:packages/core"],
+
+    "@lunes/kanban": ["@lunes/kanban@workspace:packages/kanban"],
+
+    "@lunes/memory": ["@lunes/memory@workspace:packages/memory"],
+
+    "@lunes/server": ["@lunes/server@workspace:packages/server"],
+
+    "@lunes/tui": ["@lunes/tui@workspace:packages/tui"],
+
+    "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
+
+    "@types/node": ["@types/node@22.20.8", "", { "dependencies": { "undici-types": "~6.21.0" } }, "sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA=="],
+
+    "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
+
+    "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
+
+    "undici-types": ["undici-types@6.21.0", "", {}, "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ=="],
+  }
+}

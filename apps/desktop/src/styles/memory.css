@@ -1,0 +1,243 @@
+/* ── Memoria ──────────────────────────────────────────────── */
+.view.memory-view {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.memory-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.memory-total {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-60);
+  font-variant-numeric: tabular-nums;
+}
+
+.memory-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.memory-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+.memory-panel:last-child {
+  animation-delay: 70ms;
+}
+
+.memory-panel-soul {
+  background:
+    linear-gradient(180deg, var(--accent-05), transparent 240px),
+    var(--glass);
+}
+
+.memory-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 13px;
+  border-bottom: 1px solid var(--ink-06);
+}
+
+.memory-panel-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.memory-panel-soul .memory-panel-icon::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.memory-panel-memory .memory-panel-icon {
+  background: var(--ink-06);
+  color: var(--ink-60);
+}
+
+.memory-panel-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.memory-panel-copy h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.memory-panel-copy p {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--ink-60);
+}
+
+.memory-count {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ink-06);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-65);
+}
+
+.memory-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.memory-entry {
+  padding: 12px;
+  border: 1px solid var(--ink-08);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.memory-entry:hover {
+  border-color: var(--ink-15);
+  box-shadow: var(--shadow-xs);
+}
+
+.memory-entry-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+
+.section-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--ink-05);
+  color: var(--ink-65);
+  font-size: 8.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.importance {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+}
+
+.importance-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink-12);
+}
+
+.importance-dot.is-on {
+  background: var(--accent);
+}
+
+.memory-entry-time {
+  margin-left: auto;
+  font-size: 9.5px;
+  color: var(--ink-60);
+}
+
+.memory-entry-content {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-75);
+}
+
+.memory-entry-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+  font-size: 9.5px;
+  color: var(--ink-60);
+}
+
+.memory-entry-actions {
+  display: flex;
+  gap: 1px;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.memory-entry:hover .memory-entry-actions,
+.memory-entry:focus-within .memory-entry-actions {
+  opacity: 1;
+}
+
+.memory-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 14px;
+  color: var(--ink-60);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.skeleton-memory {
+  height: 92px;
+}
+
+.memory-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .memory-layout {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .memory-panel {
+    min-height: 320px;
+  }
+}
