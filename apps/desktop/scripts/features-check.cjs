@@ -157,6 +157,14 @@ app.whenReady().then(async () => {
     await delay(300);
     const effortOptions = await js(`document.querySelectorAll('.effort-option').length`);
     check('el selector de effort del escritorio ofrece por defecto + 5 niveles', effortOptions === 6, `${effortOptions} opciones`);
+    const workdirInfo = await js(
+      `({ btn: Boolean(document.querySelector('.workdir-btn')), name: document.querySelector('.workdir-name')?.innerText ?? '', title: document.querySelector('.workdir-btn')?.getAttribute('title') ?? '' })`,
+    );
+    check(
+      'la barra superior muestra el directorio de trabajo (selector persistido)',
+      workdirInfo.btn && workdirInfo.name.length > 0,
+      JSON.stringify(workdirInfo),
+    );
     await js(`(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true; })()`);
     await delay(200);
     const tabInfo = await js(`({ tabs: document.querySelectorAll('.chat-tab').length, closes: document.querySelectorAll('.chat-tab .chat-tab-close').length })`);

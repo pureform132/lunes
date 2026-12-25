@@ -15,8 +15,15 @@ const VIEW_TITLES: Record<ViewId, string> = {
 };
 
 export function TitleBar() {
-  const { view, connection, eventStatus, settings } = useAppStore();
+  const { view, connection, eventStatus, settings, client } = useAppStore();
   const [maximized, setMaximized] = useState(false);
+  const [workdirPath, setWorkdirPath] = useState<string>(() => {
+    try {
+      return localStorage.getItem('lunes.workdir') ?? '';
+    } catch {
+      return '';
+    }
+  });
   const bridge = window.lunes;
 
   useEffect(() => {
@@ -24,6 +31,50 @@ export function TitleBar() {
     void bridge.window.isMaximized().then(setMaximized);
     return bridge.window.onMaximizedChange(setMaximized);
   }, [bridge]);
+
+  // Directorio de trabajo real del servidor (persistido: sobrevive al cerrar la app).
+  useEffect(() => {
+    let alive = true;
+    void client
+      .workdir()
+      .then(({ directory }) => {
+        if (alive && directory) {
+          setWorkdirPath(directory);
+          try {
+            localStorage.setItem('lunes.workdir', directory);
+          } catch {
+            /* sin almacenamiento local */
+          }
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [client]);
+
+  const workdirName = workdirPath ? (workdirPath.split(/[\\/]/).filter(Boolean).pop() ?? workdirPath) : 'Directorio';
+
+  const chooseWorkdir = async (): Promise<void> => {
+    let target: string | null = null;
+    if (bridge?.dialog?.pickDirectory) {
+      target = await bridge.dialog.pickDirectory();
+    } else if (typeof window.prompt === 'function') {
+      target = window.prompt('Directorio de trabajo (ruta):', workdirPath);
+    }
+    if (!target) return;
+    try {
+      const { directory } = await client.setWorkdir(target);
+      setWorkdirPath(directory);
+      try {
+        localStorage.setItem('lunes.workdir', directory);
+      } catch {
+        /* sin almacenamiento local */
+      }
+    } catch {
+      /* ruta inválida: se conserva la anterior */
+    }
+  };
 
   const statusLabel =
     connection.phase === 'demo'
@@ -77,6 +128,20 @@ export function TitleBar() {
         {connection.phase === 'demo' ? (
           <span className="badge badge-accent demo-badge">DEMO</span>
         ) : null}
+        <button
+          type="button"
+          className="workdir-btn"
+          aria-label="Directorio de trabajo"
+          title={
+            workdirPath
+              ? `Directorio de trabajo: ${workdirPath}\nLas sesiones nuevas trabajan ahí. Clic para cambiarlo.`
+              : 'Elegir directorio de trabajo'
+          }
+          onClick={() => void chooseWorkdir()}
+        >
+          <Icon name="folder" size={14} />
+          <span className="workdir-name">{workdirName}</span>
+        </button>
         <button
           type="button"
           className="theme-toggle"

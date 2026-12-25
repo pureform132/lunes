@@ -1,0 +1,25 @@
+{
+  "name": "lunes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "L.U.N.E.S. - Local Unified Neural Execution System: a personal desktop AI agent for Windows.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "bun test packages",
+    "typecheck": "bun run script/typecheck.ts",
+    "server": "bun run packages/server/src/main.ts",
+    "tui": "bun run packages/tui/src/main.ts",
+    "cli": "bun run packages/cli/src/main.ts",
+    "desktop:dev": "npm --prefix apps/desktop run dev",
+    "desktop:build": "npm --prefix apps/desktop run build:win",
+    "rebrand:check": "bun run script/rebrand-check.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

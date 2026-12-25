@@ -139,6 +139,7 @@ export class DemoClient implements LunesClient {
   private mcpData: McpServer[] = clone(DEMO_MCP);
   private permissionModeValue = 'intermediate';
   private effortValue: EffortPayload['effort'] = null;
+  private workdirValue = DEMO_INFO.directory ?? '';
   private readonly effortLevels: EffortLevel[] = [
     { id: 'minimal', label: 'Mínimo', short: 'mín', description: 'Razonamiento mínimo: respuestas rápidas para tareas simples.' },
     { id: 'low', label: 'Bajo', short: 'bajo', description: 'Poco razonamiento: rápido, con algo de análisis.' },
@@ -851,6 +852,18 @@ export class DemoClient implements LunesClient {
     }
     this.effortValue = (effort as EffortPayload['effort']) ?? null;
     return { effort: this.effortValue };
+  }
+
+  async workdir(): Promise<{ directory: string }> {
+    await delay(40);
+    return { directory: this.workdirValue };
+  }
+
+  async setWorkdir(directory: string): Promise<{ directory: string }> {
+    await delay(40);
+    if (!directory.trim()) throw new Error('Directorio vacío');
+    this.workdirValue = directory.trim();
+    return { directory: this.workdirValue };
   }
 
   async runCommand(text: string, sessionID?: string): Promise<CommandOutcome> {

@@ -8,7 +8,7 @@ Modelo de prueba: **NVIDIA Qwen 4 35B A3B** (`qwen/qwen4-35b-a3b`) vía `https:/
 
 | # | Prueba | Resultado |
 |---|---|---|
-| 1 | Suite automatizada de los 23 archivos de test | ✅ 179/179 (`1399 expect()`, 0 fail) |
+| 1 | Suite automatizada de los 23 archivos de test | ✅ 183/183 (`1430 expect()`, 0 fail) |
 | 2 | Typecheck (`tsc --noEmit`) de los 9 paquetes | ✅ sin errores |
 | 3 | NVIDIA en vivo: streaming de texto + razonamiento | ✅ |
 | 4 | NVIDIA en vivo: turno del agente con tool calling | ✅ |
@@ -67,6 +67,10 @@ Modelo de prueba: **NVIDIA Qwen 4 35B A3B** (`qwen/qwen4-35b-a3b`) vía `https:/
 | 54 | Video del README (16:9, retro terminal + pixelart) | ✅ 22,0 s · 1920×1080 · 30 fps · sonido sintetizado −16 LUFS · MP4 2,9 MB + GIF 1,1 MB + póster |
 | 55 | Repo público `pureform132/lunes` (MIT) | ✅ copia limpia sin evidencia ni rutas personales · escaneo de secretos limpio · release v0.1.0 |
 | 56 | Respaldo privado en `mi-backup/` | ✅ memorias + config redactada (0 secretos) · claves solo en local (`secrets.json`/entorno), nunca en git |
+| 57 | TUI: scroll de chat fluido y seguro (sin lag ni deriva) | ✅ rueda/spinner/`onData` coalescentes con `requestDraw()` · caché de líneas con huella O(partes) en vez de reparsear el transcript por frame |
+| 58 | Memoria: clasifica antes de analizar (gusto/regla vs efímero) | ✅ `classifyPrompt` al recibir el prompt (depth 0) → solo frases durables se extraen · scoring ES/EN por frase |
+| 59 | Escritorio: directorio de trabajo elegible y persistido | ✅ selector nativo + botón en TitleBar · `POST /api/workdir` persiste `workdir` en config (sobrevive al cerrar) · backend autostart con ese cwd |
+| 60 | Kanban: rescate de tarjetas zombi `in_progress` sin lock | ✅ `claim()` incluye null-lock · `reclaimStale` ampliado · tick inmediato al arrancar · E2E real: tarjeta atascada → `done` (Bloc de notas) |
 
 ## 1. Suite automatizada
 
@@ -875,6 +879,99 @@ video/final.mp4 loudnorm I=-16 TP=-1.5 (render.mjs) · frames clave verificados 
 Archivos: `video/{demo.html,render.mjs,audio.mjs,fetch-fonts.ps1,fonts/}`,
 `assets/lunes-demo.{mp4,gif}`, `assets/lunes-demo-poster.jpg`, `LICENSE`,
 `.env.example`, `mi-backup/`, `README.md` (nuevo, de agencia), `.gitignore`.
+
+## 14.11 Scroll de la TUI, memoria que clasifica primero, directorio de trabajo del escritorio y rescate Kanban (2026-12-25)
+
+Reporte del usuario: (1) la TUI no dejaba deslizar — lag/freeze a ~3 fps y seguía deslizando tras soltar;
+(2) la memoria guardaba datos poco importantes; pide clasificar el prompt *antes* de analizarlo
+(gusto personal / reglas del usuario / cosas efímeras del proyecto); (3) el escritorio debe dejar
+elegir el directorio de trabajo y guardarlo al cerrar, como Claude Code/Codex; (4) Kanban no ejecutaba
+una tarea puesta hacía dos días.
+
+### 1. Scroll de la TUI: causa raíz y arreglo
+
+Cada evento de rueda llamaba a `draw()` **síncrono** (7 ramas del handler) y `onData` dibujaba otra vez:
+dos renders completos por evento, cada uno reparsing todo el transcript (`buildChatLines` + markdown
+por línea). Con la inundación de eventos de un gesto de rueda, el bucle se saturaba (~3 fps) y los
+eventos en cola seguían moviendo el scroll tras soltar el ratón.
+
+- **Coalescencia**: rueda, spinner (90 ms) y el final de `onData` usan ahora `requestDraw()`
+  (throttle 33 ms con draw inmediato si ya pasó la ventana): un gesto de rueda = ráfaga de updates
+  baratos de `state.scroll` + un solo render por ventana. Al soltar, la cola se drena en µs; no hay deriva.
+- **Caché de líneas**: `cachedChatLines` en `views.ts` (WeakMap por `State`) con huella O(partes):
+  ids de mensajes/partes + longitudes de texto + tarjetas expandidas + ancho + tema; en vivo añade
+  longitudes de stream, snapshot del swarm y cubo de 1 s. Deslizar ya no reparsea nada.
+
+### 2. Memoria: clasificar primero, extraer después
+
+- Nuevo `MemoryClassification` en core: `IntelligenceHooks.classifyPrompt` se invoca en `run()`
+  (depth 0) **antes de analizar la petición**; el veredicto viaja a `afterTurn` como `memoryClass`.
+- `classifyPromptForMemory` puntúa cada frase (ES/EN): señales durables fuertes (+2: recuerda/memoriza,
+  me llamo, reglas tipo «nunca hagas…», «siempre que…», from now on), suaves (+1: me gusta/prefiero/odio,
+  soy desarrollador…, vivo en…, mi editor es…, uso… al inicio, por defecto, nombre del proyecto) y
+  señales efímeras (+2: «en este proyecto», temporalmente/por ahora, preguntas; +1: imperativos de tarea
+  al inicio, «quiero que…», hoy/ahora mismo, rutas de archivo). Frase durable si score_durable ≥ 2
+  (o ≥1 sin señal efímera) sin ser superada por lo efímero. Categoría: `durable | mixed | ephemeral`.
+- `extractMemoryCandidates` solo mina las frases durables (la tarea de un prompt mixto se descarta).
+  Patrones nuevos: sección `reglas` y gustos con odio/detesto; identidad por rol/datos/entorno.
+
+### 3. Directorio de trabajo en el escritorio
+
+- **Backend**: `config.workdir` (+ env `LUNES_WORKDIR`); `LunesApp.create()` lo usa como directorio
+  efectivo si no le fijan otro; `setWorkdir()` valida, persiste con `patchGlobalConfig({workdir})`
+  (sobrevive a cerrar/reabrir) y emite `workdir.changed`. `GET/POST /api/workdir`.
+- **Electron**: diálogo nativo `lunes:dialog:pickDirectory` (preload + tipos); el autostart del backend
+  lee el `workdir` guardado y arranca con ese `cwd` + `LUNES_WORKDIR`.
+- **UI**: botón de carpeta en la TitleBar (nombre de la carpeta; ruta completa en el tooltip) que abre
+  el selector nativo y guarda al instante (espejo en `localStorage` para el primer frame); el campo de
+  Ajustes ahora lee el directorio real del servidor y guarda al salir del campo. Las sesiones nuevas
+  (y Kanban/automatizaciones) heredan el directorio; las existentes conservan el suyo (`/cd` para mover una).
+
+### 4. Kanban: la tarjeta zombi y el rescate
+
+Evidencia en la BD real: tarjeta `kbn_my24tjxny2gxnc4o` («abreme el bloc de notas», prioridad urgent)
+creada en `backlog` y movida a mano a `in_progress` (evento `card.moved`) quedando con
+`locked_by/locked_at = NULL` y `attempts = 0`: el dispatcher solo reclamaba `ready`, y `reclaimStale`
+exigía `locked_at NOT NULL` — invisible para siempre (el dispatcher del servidor sí corría: 504 ticks).
+
+- `claim()` incluye `in_progress` con lock nulo (guarda atómica `locked_at IS NULL`, segura con dos
+  dispatchers en procesos distintos) y registra el `from_status` real.
+- `reclaimStale()` también rescata locks nulos envejecidos. `start()` hace tick inmediato al arrancar.
+
+**E2E en vivo (2026-12-25)**: reiniciado el servidor con el nuevo `lunes.exe`, la secuencia en
+`kanban_events` fue `dispatch.stale-reclaimed → claimed (intento 1) → retry ×2 → claimed (intento 3)`
+con motivo `HTTP 402 Insufficient credit balance` de SubQ (saldo agotado: el usuario debe recargarlo),
+y tras moverla a `ready` con el modelo en NVIDIA: `claimed → dispatch.completed → done` con resumen
+«Listo. El Bloc de notas ya está abierto» y, en la sesión ejecutora `ses_my31uywsxca1zyzj`, la tool
+`bash` `Start-Process notepad` con exit 0. La maquinaria dispatcher/estados queda probada de punta a
+punta; el único bloqueo restante fue externo (crédito SubQ), visible en el motivo de la tarjeta.
+
+### Evidencia
+
+```
+bun test packages --timeout 180000
+ 183 pass · 0 fail · 1430 expect() calls · Ran 183 tests across 23 files. (exit 0;
+ 4 nuevos: rescate Kanban null-lock, tick inmediato, clasificador de memoria, /api/workdir)
+
+bun run typecheck → todos los paquetes OK · desktop typecheck + build OK
+bun run script/tui-qa.ts → tui-qa: 139/139 OK
+
+Desktop contra el servidor final (exe nuevo): commands/stream/mcp-login/question/a11y exit 0 ·
+features 13/13 (nuevo: botón de directorio en la TitleBar con nombre+ruta) ·
+live 4/4 con NVIDIA (nonce VIVO-Y0BY4, 6 s; con SubQ la llamada se colgó >240 s —
+saldo 402/latencia del proveedor, no de la interfaz).
+
+Kanban E2E (tarjeta real atascada): stale-reclaimed → claimed ×4 (402 SubQ) → claimed (NVIDIA) →
+dispatch.completed → done · sesión con bash «Start-Process notepad» exit 0.
+lunes.exe recompilado: SHA256 8566A0B6863BE2671C15FDD7653ACDA4B938CABB89927AD9E753302E8C18610E
+npm run dist → exit 0 · release\LUNES Setup 1.0.0.exe (164.107.123 bytes) ·
+  lunes.exe empaquetado == dist\lunes.exe (mismo SHA256)
+```
+
+Archivos: `packages/tui/src/{app.ts,views.ts}`, `packages/core/src/{agent.ts,config.ts}`,
+`packages/memory/src/intelligence.ts`, `packages/app/src/index.ts`, `packages/kanban/src/dispatcher.ts`,
+`packages/server/src/routes.ts`, `apps/desktop/{electron/{ipc.ts,preload.ts,main.ts},src/lib/{api.ts,demo.ts,types.ts},src/components/TitleBar.tsx,src/views/SettingsView.tsx,src/styles/base.css,scripts/features-check.cjs}`,
+tests en `packages/{kanban,memory,server}/test/`.
 
 ## 15. Puntos bloqueados y limitaciones
 

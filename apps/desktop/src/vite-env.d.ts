@@ -44,6 +44,7 @@ export interface LunesBridge {
   };
   dialog: {
     pickImages(): Promise<string[]>;
+    pickDirectory(): Promise<string | null>;
   };
 }
 

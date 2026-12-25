@@ -22,3 +22,6 @@ video/check*.png
 video/probe.png
 video/*_segs.txt
 video/*_silent.mp4
+
+# Salidas/proyectos del usuario en la raíz (no son parte de L.U.N.E.S.)
+nihongo45/

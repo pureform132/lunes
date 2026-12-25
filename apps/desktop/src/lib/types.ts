@@ -443,6 +443,8 @@ export interface LunesClient {
   setModel(providerID: string, modelID: string, sessionID?: string): Promise<ModelInfo>;
   effort(): Promise<EffortPayload>;
   setEffort(effort: string | null): Promise<{ effort: string | null }>;
+  workdir(): Promise<{ directory: string }>;
+  setWorkdir(directory: string): Promise<{ directory: string }>;
   runCommand(text: string, sessionID?: string): Promise<CommandOutcome>;
   undoSession(id: string): Promise<{ ok: boolean; message: string; removed?: number }>;
   redoSession(id: string): Promise<{ ok: boolean; message: string; restored?: number }>;

@@ -1,0 +1,13 @@
+{
+  "name": "@lunes/app",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@lunes/core": "workspace:*",
+    "@lunes/memory": "workspace:*",
+    "@lunes/autoskills": "workspace:*",
+    "@lunes/kanban": "workspace:*",
+    "@lunes/adia": "workspace:*"
+  }
+}

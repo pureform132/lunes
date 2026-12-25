@@ -1,0 +1,25 @@
+{
+  "name": "@lunes/core",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./config": "./src/config.ts",
+    "./db": "./src/db.ts",
+    "./provider": "./src/provider.ts",
+    "./tools": "./src/tools.ts",
+    "./agent": "./src/agent.ts",
+    "./permissions": "./src/permissions.ts",
+    "./mcp": "./src/mcp.ts",
+    "./skills": "./src/skills.ts",
+    "./session": "./src/session.ts",
+    "./prompt": "./src/prompt.ts",
+    "./events": "./src/events.ts",
+    "./util": "./src/util.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@lunes/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "lunes": "./src/main.ts"
+  },
+  "dependencies": {
+    "@lunes/core": "workspace:*",
+    "@lunes/app": "workspace:*",
+    "@lunes/memory": "workspace:*",
+    "@lunes/server": "workspace:*",
+    "@lunes/tui": "workspace:*",
+    "@lunes/adia": "workspace:*"
+  }
+}

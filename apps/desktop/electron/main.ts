@@ -1,6 +1,7 @@
 import { app, BrowserWindow, Menu, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
+import { homedir } from 'node:os';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { abortSse, registerDialogIpc, registerHttpIpc, registerSseIpc, registerWindowIpc } from './ipc';
 
@@ -52,8 +53,22 @@ async function ensureBackend(): Promise<void> {
     console.warn('[lunes] backend no disponible; la interfaz arrancará en modo demo');
     return;
   }
+  // Workdir elegido (persistido en ~/.lunes/config.json): el backend arranca
+  // ahí, como lanzar el harness desde esa carpeta.
+  const savedWorkdir = (): string | undefined => {
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(homedir(), '.lunes', 'config.json'), 'utf8')) as { workdir?: unknown };
+      return typeof raw.workdir === 'string' && fs.existsSync(raw.workdir) && fs.statSync(raw.workdir).isDirectory()
+        ? raw.workdir
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  const workdir = savedWorkdir();
   backendProcess = spawn(resolved.command, resolved.args, {
-    env: process.env,
+    env: { ...process.env, ...(workdir ? { LUNES_WORKDIR: workdir } : {}) },
+    cwd: workdir,
     windowsHide: true,
     stdio: 'ignore',
   });

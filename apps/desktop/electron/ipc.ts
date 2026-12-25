@@ -30,6 +30,15 @@ export function registerDialogIpc(getWindow: () => BrowserWindow | null): void {
     const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
     return result.canceled ? [] : result.filePaths;
   });
+  ipcMain.handle('lunes:dialog:pickDirectory', async (): Promise<string | null> => {
+    const options: OpenDialogOptions = {
+      title: 'Directorio de trabajo',
+      properties: ['openDirectory', 'createDirectory'],
+    };
+    const win = getWindow();
+    const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+    return result.canceled || result.filePaths.length === 0 ? null : result.filePaths[0];
+  });
 }
 
 export function registerHttpIpc(): void {

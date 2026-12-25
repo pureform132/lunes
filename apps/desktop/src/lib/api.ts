@@ -640,6 +640,21 @@ export class HttpClient implements LunesClient {
     return { effort: typeof record.effort === 'string' ? record.effort : null };
   }
 
+  async workdir(): Promise<{ directory: string }> {
+    const data = await this.request<unknown>('/api/workdir');
+    const record = isRecord(data) ? data : {};
+    return { directory: typeof record.directory === 'string' ? record.directory : '' };
+  }
+
+  async setWorkdir(directory: string): Promise<{ directory: string }> {
+    const data = await this.request<unknown>('/api/workdir', {
+      method: 'POST',
+      body: { directory },
+    });
+    const record = isRecord(data) ? data : {};
+    return { directory: typeof record.directory === 'string' ? record.directory : directory };
+  }
+
   async runCommand(text: string, sessionID?: string): Promise<CommandOutcome> {
     const data = await this.request<unknown>('/api/commands/run', {
       method: 'POST',

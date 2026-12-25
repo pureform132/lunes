@@ -1,0 +1,11 @@
+{
+  "name": "@lunes/tui",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@lunes/core": "workspace:*",
+    "@lunes/app": "workspace:*",
+    "@lunes/autoskills": "workspace:*"
+  }
+}

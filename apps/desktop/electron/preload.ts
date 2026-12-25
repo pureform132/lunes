@@ -38,6 +38,7 @@ const bridge = {
   },
   dialog: {
     pickImages: (): Promise<string[]> => ipcRenderer.invoke('lunes:dialog:pickImages'),
+    pickDirectory: (): Promise<string | null> => ipcRenderer.invoke('lunes:dialog:pickDirectory'),
   },
 };
 

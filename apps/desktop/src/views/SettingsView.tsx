@@ -162,6 +162,38 @@ export function SettingsView() {
     setWorkdir(settings.workdir);
   }, [settings.serverUrl, settings.token, settings.workdir]);
 
+  // El directorio real vive en el servidor (persistido): al montar se lee de ahí.
+  useEffect(() => {
+    let alive = true;
+    void client
+      .workdir()
+      .then(({ directory }) => {
+        if (alive && directory) setWorkdir(directory);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [client]);
+
+  const saveWorkdir = async (): Promise<void> => {
+    const target = workdir.trim();
+    if (!target) return;
+    try {
+      const { directory } = await client.setWorkdir(target);
+      setWorkdir(directory);
+      appStore.saveSettings({ workdir: directory });
+    } catch {
+      // Ruta inválida: se vuelve al directorio vigente del servidor.
+      try {
+        const { directory } = await client.workdir();
+        if (directory) setWorkdir(directory);
+      } catch {
+        /* sin conexión */
+      }
+    }
+  };
+
   let urlError = '';
   try {
     const parsed = new URL(serverUrl.trim());
@@ -409,7 +441,7 @@ export function SettingsView() {
             <Field
               label="Directorio de trabajo"
               htmlFor="settings-workdir"
-              hint="Preferencia de este equipo. El servidor usa su propio directorio para los archivos."
+              hint="Las sesiones nuevas trabajan aquí. Se guarda en el servidor y sobrevive al cerrar la app. También puedes cambiarlo desde el botón de carpeta de la barra superior."
             >
               <div className="input-with-leading">
                 <Icon name="folder" size={15} />
@@ -418,6 +450,7 @@ export function SettingsView() {
                   value={workdir}
                   spellCheck={false}
                   onChange={(event) => setWorkdir(event.target.value)}
+                  onBlur={() => void saveWorkdir()}
                   placeholder={info?.directory ?? 'C:/ruta/de/tu/workspace'}
                 />
               </div>

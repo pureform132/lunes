@@ -295,6 +295,42 @@ p {
   transform: scale(0.94);
 }
 
+.workdir-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  max-width: 240px;
+  padding: 0 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-pill);
+  background: var(--paper-2);
+  color: var(--ink-70);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.workdir-btn:hover {
+  border-color: var(--sakura);
+  background: var(--paper-3);
+  color: var(--accent);
+}
+
+.workdir-btn:active {
+  transform: scale(0.96);
+}
+
+.workdir-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .demo-badge {
   height: 19px;
   padding: 0 7px;
