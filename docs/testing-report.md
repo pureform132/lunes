@@ -8,7 +8,7 @@ Modelo de prueba: **NVIDIA Qwen 4 35B A3B** (`qwen/qwen4-35b-a3b`) vía `https:/
 
 | # | Prueba | Resultado |
 |---|---|---|
-| 1 | Suite automatizada de los 23 archivos de test | ✅ 186/186 (`1460 expect()`, 0 fail) |
+| 1 | Suite automatizada de los 23 archivos de test | ✅ 186/186 (`1462 expect()`, 0 fail) |
 | 2 | Typecheck (`tsc --noEmit`) de los 9 paquetes | ✅ sin errores |
 | 3 | NVIDIA en vivo: streaming de texto + razonamiento | ✅ |
 | 4 | NVIDIA en vivo: turno del agente con tool calling | ✅ |
@@ -74,6 +74,7 @@ Modelo de prueba: **NVIDIA Qwen 4 35B A3B** (`qwen/qwen4-35b-a3b`) vía `https:/
 | 61 | Último modelo seleccionado persiste entre sesiones | ✅ `setModel` guarda `provider`+`model` en config (como effort) · probado reiniciando el servidor |
 | 62 | Memoria v2 (adaptada de Hermes, MIT): edad/intereses discretos + perfil siempre presente | ✅ edad con/sin «años» y en palabras · intereses («ando viciado a…») y objetivos · gate trivial · perfil identidad/reglas siempre inyectado · `memory_save` rechaza secretos |
 | 63 | Limpieza de memoria basura (15 → 7 entradas útiles) | ✅ consolidación al arrancar + `POST /api/memory/consolidate`: fuera tareas de subagente, preguntas y duplicados; E2E: «tengo 15 años» se guarda y se recuerda en otra sesión |
+| 64 | Diccionario de personalidad completo del usuario en el system prompt | ✅ `LUNES-SOUL.txt` (las partes 1–5 ya vienen dentro; una sola copia) como `<persona-guide>` separada de las tools · sección botUSE adaptada a `/swarm`+`task` · ~34k tokens de prefijo estable cacheado |
 
 ## 1. Suite automatizada
 
@@ -1053,6 +1054,61 @@ npm run dist → exit 0 · release\LUNES Setup 1.0.0.exe (164.108.675 bytes) ·
 
 Archivos: `packages/app/src/index.ts`, `packages/memory/src/{intelligence.ts,store.ts,retrieval.ts}`,
 `packages/server/src/routes.ts`, tests en `packages/{memory,app,server}/test/`.
+
+## 14.13 Diccionario de personalidad completo (SOUL del usuario) en el system prompt (2026-12-26)
+
+El usuario entrega su diccionario de comportamiento «casi humano» en 6 txt de Descargas
+(`LUNES-SOUL.txt` + `parte1-emociones`, `parte2-conversacion`, `parte3-humor`,
+`parte4-vinculo`, `parte5-nucleo`) y pide cargarlo en el system prompt, como guía de
+comportamiento separada de la guía de herramientas.
+
+### Integración (decisiones con evidencia)
+
+- **Una sola copia**: verificado que `LUNES-SOUL.txt` (141.364 bytes, 1.602 líneas) ya contiene
+  el documento completo — identidad + núcleo + partes 1–4 (los inicios de cada parte aparecen
+  literalmente dentro). Cargar SOUL + partes duplicaría ~137 KB sin aportar nada.
+- **Adaptación botUSE → mecanismos reales**: la sección de identidad mandaba delegar con
+  `bot_assign`/`bot_message`/`bot_list`, herramientas que L.U.N.E.S. no tiene. Se reescribió como
+  «tu enjambre» sobre `/swarm` (reparto en paralelo con planificador) y la tool `task`, conservando
+  la regla (tú coordinas/revisas/entregas; excepciones: conversación casual y respuestas de una línea).
+  Verificado: 0 menciones a botUSE/bot_assign tras la adaptación.
+- **Carga**: el texto adaptado vive en `packages/core/src/persona-guide.md` (integrado vía
+  `import … with { type: "text" }`, `DEFAULT_PERSONA_GUIDE`) y en `~/.lunes/persona.md`
+  (override del usuario, editable sin recompilar). Se inyecta como bloque `<persona-guide>`
+  estable y separado del catálogo de herramientas en `buildSystemPrompt`.
+- **Tamaño**: 136.388 caracteres ≈ **34.097 tokens estimados** (antes ~5.6k). Es un prefijo
+  estable (caché del proveedor ~99 % como en §14.4), pero cada turno paga la lectura cacheada de
+  ~34k tokens y los modelos de contexto corto pueden ir justos: recortable en cualquier momento
+  editando `~/.lunes/persona.md`. `PERSONA_TOKEN_TARGET` pasa a 35.000.
+
+### Evidencia
+
+```
+script/persona-stats.ts → chars=136388 estimatedTokens=34097 target=35000
+bun test packages/core/test/context.test.ts → 17/17 (diccionario nuevo en el system prompt,
+  sin bot_assign, override de guía personalizada intacto)
+
+Turnos reales (NVIDIA, restaurado a SubQ/Savant‑1.5 después):
+· «¿Quién eres?» → «Soy Lunes, la agente que lleva tu código, tu máquina y tus ocurrencias
+  desde que Cesar me creó. Gerente de mi propio enjambre, sarcasmo incluido, y siempre de tu lado.»
+· «hoy estoy cansado…» → respuesta cálida/burlona con iniciativa («modo batería al 3%… ¿a base
+  de café y ansiedad? Pregunto en-serio, te conozco»), sin muletillas de call-center.
+bun test packages --timeout 180000
+ 186 pass · 0 fail · 1462 expect() calls · Ran 186 tests across 23 files. (exit 0;
+ los 2 fallos iniciales fueron mocks con ventana 8192 ante la guía de ~34k tokens —
+ corregidos alineando los mocks a ventanas reales ≥100k en provider.ts/inbox.test)
+bun run typecheck → todos los paquetes OK (el import de texto .md rompía la cascada;
+ sustituido por persona-guide.ts generado con script/gen-persona-guide.ts)
+bun run script/tui-qa.ts → 139/139 OK
+lunes.exe recompilado: SHA256 B95A5ECB171DAB47DD3FE0EE0BD79D5484E8C6A03BCE13C0CC79FA8A1A4FD87B
+npm run dist → exit 0 · release\LUNES Setup 1.0.0.exe (164.148.469 bytes) ·
+  lunes.exe empaquetado == dist\lunes.exe (mismo SHA256 B95A5ECB…)
+```
+
+Archivos: `packages/core/src/{persona.ts (reescrito),persona-guide.md + persona-guide.ts (generado)}`,
+`script/gen-persona-guide.ts`, `packages/core/src/provider.ts` (ventana mock realista),
+`packages/core/test/context.test.ts`, `mi-backup/persona.md` (respaldo refrescado),
+`~/.lunes/persona.md` (guía viva adaptada).
 
 ## 15. Puntos bloqueados y limitaciones
 

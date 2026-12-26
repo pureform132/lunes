@@ -435,7 +435,7 @@ describe("persistencia de tokens de caché", () => {
 })
 
 describe("diccionario de personalidad", () => {
-  test("buildSystemPrompt incluye el diccionario (~5.6k tokens) y respeta la guía personalizada", async () => {
+  test("buildSystemPrompt incluye el diccionario completo (~35k tokens) y respeta la guía personalizada", async () => {
     const { DEFAULT_PERSONA_GUIDE, PERSONA_TOKEN_TARGET, loadPersonaGuide, personaGuideStats, personaPath } = await import("../src/persona")
     const dir = tempDir()
     const previousHome = process.env.LUNES_HOME
@@ -444,12 +444,14 @@ describe("diccionario de personalidad", () => {
       if (previousHome === undefined) delete process.env.LUNES_HOME
       else process.env.LUNES_HOME = previousHome
     })
-    expect(PERSONA_TOKEN_TARGET).toBe(5600)
-    expect(DEFAULT_PERSONA_GUIDE).toContain("Hablo siempre en primera persona")
-    expect(DEFAULT_PERSONA_GUIDE).toContain("Muy sarcástica")
+    expect(PERSONA_TOKEN_TARGET).toBe(35_000)
+    expect(DEFAULT_PERSONA_GUIDE).toContain("Eres **Lunes**")
+    expect(DEFAULT_PERSONA_GUIDE).toContain("Sarcasmo extremo")
+    expect(DEFAULT_PERSONA_GUIDE).not.toContain("bot_assign")
     const stats = personaGuideStats(DEFAULT_PERSONA_GUIDE)
-    expect(stats.target).toBe(5600)
-    expect(stats.chars).toBeGreaterThan(15_000)
+    expect(stats.target).toBe(35_000)
+    expect(stats.chars).toBeGreaterThan(100_000)
+    expect(stats.estimatedTokens).toBeGreaterThan(20_000)
     expect(personaPath()).toBe(join(dir, "home", "persona.md"))
     expect(loadPersonaGuide()).toBe(DEFAULT_PERSONA_GUIDE)
 
@@ -472,7 +474,7 @@ describe("diccionario de personalidad", () => {
     await runtime.run({ sessionID: session.id, prompt: "hola" })
     const system = String(recording.requests[0]!.messages[0]!.content)
     expect(system).toContain("<persona-guide>")
-    expect(system).toContain("Hablo siempre en primera persona")
+    expect(system).toContain("Eres **Lunes**")
     expect(system).toContain("</persona-guide>")
 
     mkdirSync(join(dir, "home"), { recursive: true })

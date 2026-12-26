@@ -32,7 +32,7 @@ class SlowProvider implements Provider {
         id: "slow-1",
         providerID: "slow",
         name: "Slow 1",
-        contextWindow: 8192,
+        contextWindow: 100_000,
         outputLimit: 1024,
         supportsTools: true,
         supportsReasoning: false,

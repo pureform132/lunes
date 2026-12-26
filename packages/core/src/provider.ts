@@ -341,7 +341,9 @@ export class ScriptedProvider implements Provider {
         id: "mock-1",
         providerID: this.id,
         name: "Mock 1",
-        contextWindow: 8192,
+        // Realistic window (the persona dictionary alone is ~34k tokens);
+        // compaction tests pin their own explicit small-window models.
+        contextWindow: 200_000,
         outputLimit: 2048,
         supportsTools: true,
         supportsReasoning: true,
