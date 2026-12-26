@@ -1,8 +1,10 @@
 /** Agent-facing memory tools and the intelligence hooks used by the runtime. */
 import type { ToolDefinition } from "@lunes/core"
-import type { IntelligenceHooks, MemoryClassification } from "@lunes/core"
+import type { IntelligenceHooks, MemoryClassification, MemoryEntry } from "@lunes/core"
 import type { MemoryStore } from "./store"
 import { formatMemoryBlock, retrieve } from "./retrieval"
+
+const SECRET_RE = /\bsk-[A-Za-z0-9_-]{8,}|nvapi-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|Bearer\s+\S+/i
 
 export function memoryTools(store: MemoryStore): ToolDefinition[] {
   return [
@@ -20,6 +22,11 @@ export function memoryTools(store: MemoryStore): ToolDefinition[] {
         required: ["content"],
       },
       execute: async (input) => {
+        // Nunca archivar secretos (Hermes scrub-everything-to-provider): si huele
+        // a credencial, no se guarda — ni siquiera en memoria "del agente".
+        if (SECRET_RE.test(String(input.content ?? ""))) {
+          return { output: "No guardo secretos ni credenciales en memoria.", title: "memory_save" }
+        }
         const entry = store.save({
           kind: "memory",
           content: String(input.content),
@@ -93,23 +100,34 @@ export function memoryTools(store: MemoryStore): ToolDefinition[] {
  *   named projects and corrections.
  * - Anything that looks like a secret is dropped.
  */
-const SECRET_RE = /\bsk-[A-Za-z0-9_-]{8,}|nvapi-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|Bearer\s+\S+/i
-
 const splitSentences = (text: string): string[] =>
   text.split(/(?<=[.!?\n])\s+/).map((sentence) => sentence.trim()).filter(Boolean)
 
-/** Strong durable signals (remember-imperatives, name, standing rules): +2 each. */
+const AGE_WORDS_ES = "doce|trece|catorce|quince|dieciséis|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintidós|veintitrés|veinticuatro|veinticinco|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa"
+const AGE_WORDS_EN = "twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
+
+/** Strong durable signals (remember-imperatives, name, standing rules, hard identity facts): +2 each. */
 const DURABLE_STRONG: RegExp[] = [
   /\b(recuerda|memoriza|no olvides|ten en cuenta|ten presente|apúntate|guarda esto|remember|keep in mind|don't forget|do not forget|from now on|a partir de ahora|desde ahora)\b/i,
   /\b(me llamo|mi nombre es|llámame|llamame|my name is|call me)\b/i,
   /\b(la regla es|mi regla|nunca hagas|no vuelvas a|don't ever|never do|siempre que|whenever you)\b/i,
+  // Edad: con dígitos (con o sin «años») o en palabras — «tengo 15» ES un hecho durable.
+  new RegExp(`\\b(tengo|cumplo)\\s+(\\d{1,3}|${AGE_WORDS_ES})\\b`, "i"),
+  new RegExp(`\\bi(?:'m| am)\\s+(\\d{1,3}|${AGE_WORDS_EN})\\b`, "i"),
+  /\b(vivo en|i live in|mi (perro|gato|mascota) se llama|mi cumpleaños es|my (dog|cat|pet) is called|my birthday is)\b/i,
 ]
 /** Soft durable signals (taste, identity, habits): +1 each. */
 const DURABLE_SOFT: RegExp[] = [
   /\b(me gusta|me gustan|me encanta|me apetece|prefiero|odio|detesto|no me gusta|no me gustan|i like|i love|i prefer|i hate)\b/i,
   /\bsoy\b[^.!?]{0,40}\b(desarrollador\w*|programador\w*|diseñador\w*|ingeniero\w*|estudiante\w*|profesor\w*|freelance|autónomo|emprendedor\w*|médico|abogado|arquitecto\w*)\b/i,
   /\bi am (a|an)\s+(developer|programmer|designer|engineer|student|teacher|freelancer|doctor|lawyer|architect)\b/i,
-  /\b(vivo en|tengo \d{1,3} años|mi cumpleaños|i live in|i am \d{1,3} years old)\b/i,
+  // Intereses expresados sin formalidad («ando viciado a…», «me flipa…», «mi juego favorito es…»).
+  /\b(me flipa|me mola|ando\b[^.!?]{0,40}\b(viciado|viciada|enganchado|enganchada|jugando)\b|estoy (viciado|viciada|enganchado|enganchada)|no paro de|fan de|mi (juego|serie|película|pelicula|anime|libro|deporte|comida) favorit[oa]\b|hooked on|addicted to|can't stop playing)\b/i,
+  // Metas y aprendizaje en curso (durables, no tareas puntuales).
+  /\b(quiero ser|quiero aprender|mi objetivo es|mi meta es|estoy aprendiendo|mi sueño es|my goal is|i want to learn|i'm learning)\b/i,
+  // Reglas permanentes con forma de prohibición («nunca borres…», «no sobrescribas…»).
+  /\b(nunca|no)\s+(hagas|borres|borrar|sobrescribas|sobreescribas|entres|muevas|modifiques|elimines|toques|vuelvas|uses|digas)\w*\b/i,
+  /\breglas? (de seguridad|obligatorias|del usuario|mías|mias)\b/i,
   /\bmi (editor|ide|shell|terminal|sistema operativo|so|portátil|ordenador|pc|teclado) es\b|\bmy (editor|shell|terminal|operating system) is\b/i,
   /^(yo\s+)?(uso|utilizo|trabajo con)\b/i,
   /^i (use|am using|work with)\b/i,
@@ -152,6 +170,9 @@ export function classifyPromptForMemory(prompt: string): MemoryClassification {
   const ephemeral: MemoryClassification = { save: false, category: "ephemeral", durableTexts: [] }
   if (!trimmed || trimmed.startsWith("/")) return ephemeral
   if (/tarea completa del usuario:/i.test(trimmed) || /tu parte \(subagente/i.test(trimmed)) return ephemeral
+  // Gate de prompts triviales (idea de Hermes): saludos/acks sin señal semántica
+  // no se minan ni disparan recuperación que desvíe la respuesta.
+  if (/^(hola|hey|buenas|gracias|vale|ok|okay|sure|sí|si|no|genial|perfecto|entendido|hello|hi|thanks|thank you|cool|nice|great|done|continue|continúa|sigue|yo|sup|yep|nope|yeah|nah|lgtm)[\s!?.:;,¡!¿?]*$/i.test(trimmed)) return ephemeral
   const sentences = splitSentences(trimmed)
   const durableTexts: string[] = []
   for (const sentence of sentences) {
@@ -179,14 +200,18 @@ export function extractMemoryCandidates(
   const candidates: Array<{ content: string; section: string; importance: number }> = []
   const patterns: Array<{ regex: RegExp; section: string; importance: number }> = [
     { regex: /\b(no,? (es|era|así)|te equivocaste|incorrecto|en realidad es)\b/i, section: "correcciones", importance: 0.9 },
-    { regex: /\b(nunca hagas|no vuelvas a|la regla es|mi regla|siempre que|never do|don't ever)\b/i, section: "reglas", importance: 0.85 },
+    { regex: /\b(nunca hagas|no vuelvas a|la regla es|mi regla|siempre que|never do|don't ever)\b|\b(nunca|no)\s+(hagas|borres|borrar|sobrescribas|sobreescribas|entres|muevas|modifiques|elimines|toques|vuelvas|uses|digas)\w*\b|\breglas? (de seguridad|obligatorias|del usuario)\b/i, section: "reglas", importance: 0.85 },
     { regex: /\b(recuerda|memoriza|no olvides|ten en cuenta|desde ahora|a partir de ahora)\b/i, section: "general", importance: 0.85 },
     { regex: /\b(me llamo|mi nombre es)\b/i, section: "identidad", importance: 0.9 },
     { regex: /\bsoy\b[^.!?]{0,40}\b(desarrollador\w*|programador\w*|diseñador\w*|ingeniero\w*|estudiante\w*|profesor\w*|freelance|autónomo|emprendedor\w*|médico|abogado|arquitecto\w*)\b/i, section: "identidad", importance: 0.8 },
     { regex: /\bi am (a|an)\s+(developer|programmer|designer|engineer|student|teacher|freelancer|doctor|lawyer|architect)\b/i, section: "identidad", importance: 0.8 },
+    { regex: new RegExp(`\\b(tengo|cumplo)\\s+(\\d{1,3}|${AGE_WORDS_ES})\\b`, "i"), section: "identidad", importance: 0.9 },
+    { regex: new RegExp(`\\bi(?:'m| am)\\s+(\\d{1,3}|${AGE_WORDS_EN})\\b`, "i"), section: "identidad", importance: 0.9 },
     { regex: /\b(vivo en|tengo \d{1,3} años|mi cumpleaños|i live in)\b/i, section: "identidad", importance: 0.75 },
     { regex: /\bmi (editor|ide|shell|terminal|sistema operativo|so) es\b|\bmy (editor|shell|terminal|operating system) is\b/i, section: "entorno", importance: 0.7 },
     { regex: /\b(prefiero|me gusta|me gustan|me encanta|odio|detesto|no me gusta|por defecto)\b/i, section: "preferencias", importance: 0.75 },
+    { regex: /\b(me flipa|me mola|ando\b[^.!?]{0,40}\b(viciado|viciada|enganchado|enganchada|jugando)\b|estoy (viciado|viciada|enganchado|enganchada)|no paro de|fan de|mi (juego|serie|película|pelicula|anime|libro|deporte|comida) favorit[oa]\b|hooked on|addicted to|can't stop playing)\b/i, section: "intereses", importance: 0.6 },
+    { regex: /\b(quiero ser|quiero aprender|mi objetivo es|mi meta es|estoy aprendiendo|mi sueño es|my goal is|i want to learn|i'm learning)\b/i, section: "objetivos", importance: 0.65 },
     { regex: /\b(mi proyecto|estoy trabajando en|la app se llama|el proyecto se llama)\b/i, section: "proyectos", importance: 0.6 },
     { regex: /^(yo\s+)?(uso|utilizo|trabajo con)\b/i, section: "proyectos", importance: 0.6 },
     { regex: /\b(remember|keep in mind|don't forget|from now on)\b/i, section: "general", importance: 0.85 },
@@ -196,19 +221,47 @@ export function extractMemoryCandidates(
     { regex: /^i (use|am using|work with)\b/i, section: "proyectos", importance: 0.6 },
   ]
   for (const sentence of sentences) {
-    if (sentence.length < 12 || sentence.length > 400) continue
+    // ≥8: identidades cortas («tengo 15») también son hechos durables.
+    if (sentence.length < 8 || sentence.length > 400) continue
     // Una pregunta nunca es un hecho durable (el clasificador ya las marca efímeras).
     if (sentence.endsWith("?") || QUESTION_RE.test(sentence)) continue
     if (SECRET_RE.test(sentence)) continue
+    // Una frase puede traer dos hechos («tengo 15 años y ando viciado al baloncesto»):
+    // se recoge el primer match y, como mucho, un segundo de sección «hecho»
+    // (identidad/intereses/objetivos/reglas), nunca un duplicado genérico.
+    const sectionsUsed = new Set<string>()
     for (const pattern of patterns) {
+      if (sectionsUsed.has(pattern.section)) continue
+      if (sectionsUsed.size >= 1 && !["identidad", "reglas", "intereses", "objetivos"].includes(pattern.section)) continue
       if (pattern.regex.test(sentence)) {
         candidates.push({ content: sentence.replace(/\s+/g, " "), section: pattern.section, importance: pattern.importance })
-        break
+        sectionsUsed.add(pattern.section)
+        if (sectionsUsed.size >= 2) break
       }
     }
     if (candidates.length >= 3) break
   }
   return candidates
+}
+
+/**
+ * Baseline junk predicate for consolidation (Hermes-style periodic memory review):
+ * slash tasks, subagent wrappers and question-shaped "facts" are always junk;
+ * conversation-extracted entries are additionally junk when the CURRENT
+ * classifier says they carry no durable fact. Agent/manual entries the user or
+ * the agent deliberately saved keep the shape-only rules.
+ */
+export function isJunkMemoryEntry(entry: MemoryEntry): boolean {
+  const content = entry.content.trim()
+  if (!content || content.startsWith("/") || content.endsWith("?")) return true
+  if (/tarea completa del usuario:/i.test(content) || /tu parte \(subagente/i.test(content)) return true
+  if (entry.source !== "conversation") return false
+  return !classifyPromptForMemory(content).save
+}
+
+/** Run one consolidation pass over the store; returns removed entry ids. */
+export function consolidateMemories(store: MemoryStore): string[] {
+  return store.consolidate(isJunkMemoryEntry)
 }
 
 export interface MemoryHookOptions {
@@ -221,6 +274,13 @@ export interface MemoryHookOptions {
 
 export function createMemoryHooks(options: MemoryHookOptions): IntelligenceHooks {
   const { store } = options
+  // Limpieza de arranque (una pasada): la basura vieja no debe seguir ocupando
+  // el prompt. Nunca puede romper el arranque.
+  try {
+    consolidateMemories(store)
+  } catch {
+    /* consolidación best-effort */
+  }
   return {
     classifyPrompt: (prompt) => classifyPromptForMemory(prompt),
     systemPromptBlock: async ({ query }) => {
@@ -231,8 +291,16 @@ export function createMemoryHooks(options: MemoryHookOptions): IntelligenceHooks
         halfLifeDays: options.halfLifeDays,
         includeSoul: options.injectSoul,
       })
-      store.markAccessed(result.entries.filter((entry) => entry.kind === "memory"))
-      return formatMemoryBlock(result.entries)
+      // Perfil siempre presente: identidad y reglas del usuario se inyectan
+      // aunque la consulta no solape (el modelo siempre sabe quién es y qué
+      // reglas tiene; la recuperación episódica rellena el resto del presupuesto).
+      const profile = entries
+        .filter((entry) => entry.kind === "memory" && (entry.section === "identidad" || entry.section === "reglas") && entry.importance >= 0.75)
+        .filter((entry) => !result.entries.some((hit) => hit.id === entry.id))
+        .slice(0, 12)
+      const merged = [...profile, ...result.entries]
+      store.markAccessed(merged.filter((entry) => entry.kind === "memory"))
+      return formatMemoryBlock(merged)
     },
     afterTurn: async ({ prompt, memoryClass }) => {
       const classification = memoryClass ?? classifyPromptForMemory(prompt)

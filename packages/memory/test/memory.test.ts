@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { openDatabase } from "@lunes/core"
-import { MemoryStore, classifyPromptForMemory, createMemoryHooks, extractMemoryCandidates, formatMemoryBlock, memoryTools, retrieve } from "../src"
+import { MemoryStore, classifyPromptForMemory, consolidateMemories, createMemoryHooks, extractMemoryCandidates, formatMemoryBlock, memoryTools, retrieve } from "../src"
 
 const cleanups: Array<() => void> = []
 afterAll(() => {
@@ -171,6 +171,73 @@ describe("recuperación", () => {
     const mixedCandidates = extractMemoryCandidates("Créame un juego de naves. Por cierto, recuerda que prefiero respuestas cortas.")
     expect(mixedCandidates).toHaveLength(1)
     expect(mixedCandidates[0]!.content).not.toContain("juego de naves")
+  })
+
+  test("la edad se guarda en cualquier forma y los intereses discretos también", () => {
+    // Dígitos sin «años» y número en palabras: hechos de identidad durables.
+    expect(classifyPromptForMemory("tengo 15").save).toBe(true)
+    expect(classifyPromptForMemory("tengo quince años").save).toBe(true)
+    expect(extractMemoryCandidates("tengo 15").some((candidate) => candidate.section === "identidad")).toBe(true)
+    expect(extractMemoryCandidates("Cumplo quince este año.").some((candidate) => candidate.section === "identidad")).toBe(true)
+    // Interés dicho de pasada, sin verbo de preferencia formal.
+    expect(classifyPromptForMemory("Últimamente ando viciado al Factorio.").save).toBe(true)
+    expect(extractMemoryCandidates("Últimamente ando viciado al Factorio.").some((candidate) => candidate.section === "intereses")).toBe(true)
+    expect(extractMemoryCandidates("Mi juego favorito es el Hollow Knight.").some((candidate) => candidate.section === "intereses")).toBe(true)
+    // Meta de aprendizaje en curso.
+    expect(extractMemoryCandidates("Quiero aprender Rust este año.").some((candidate) => candidate.section === "objetivos")).toBe(true)
+    // Regla con forma de prohibición.
+    expect(classifyPromptForMemory("Nunca borres archivos sin avisarme.").save).toBe(true)
+    expect(extractMemoryCandidates("Nunca borres archivos sin avisarme.").some((candidate) => candidate.section === "reglas")).toBe(true)
+    // Saludos/triviales: nunca se minan.
+    expect(classifyPromptForMemory("hola").save).toBe(false)
+    expect(classifyPromptForMemory("vale, gracias").save).toBe(false)
+    expect(extractMemoryCandidates("hola").length).toBe(0)
+  })
+
+  test("el perfil (identidad/reglas) se recupera siempre, aunque la consulta no solape", () => {
+    const seat = {
+      source: "test",
+      createdAt: 0,
+      updatedAt: Date.now(),
+      lastAccessedAt: 0,
+      accessCount: 0,
+    }
+    const entries = [
+      { ...seat, id: "p1", kind: "memory" as const, section: "identidad", content: "El usuario tiene 15 años.", importance: 0.9, hash: "p1" },
+      { ...seat, id: "p2", kind: "memory" as const, section: "general", content: "Receta de tortilla con cebolla.", importance: 0.5, hash: "p2" },
+    ]
+    const result = retrieve(entries, { query: "¿cuál es la receta de tortilla?", tokenBudget: 100, halfLifeDays: 45, includeSoul: false })
+    expect(result.entries.map((entry) => entry.id)).toContain("p1")
+    expect(formatMemoryBlock(result.entries)).toContain("## Perfil del usuario (siempre presente)")
+    expect(formatMemoryBlock(result.entries)).toContain("El usuario tiene 15 años.")
+  })
+
+  test("consolidate poda la basura vieja y fusiona casi-duplicados", async () => {
+    const { dir, dbPath } = workspace()
+    const db = openDatabase({ path: dbPath })
+    const store = new MemoryStore(db, { dir: join(dir, "memory") })
+    await store.init()
+    // Basura histórica tal cual entraba antes del clasificador.
+    store.save({ kind: "memory", content: "Tarea completa del usuario: créame un juego de naves en 3d", section: "preferencias", source: "conversation" })
+    store.save({ kind: "memory", content: "como me llamo?", section: "identidad", source: "conversation", importance: 0.9 })
+    store.save({ kind: "memory", content: "Los pájaros deben ser grupos con esfera de cuerpo y ojos blancos.", section: "preferencias", source: "conversation" })
+    // Duplicado de nombre por dos caminos (import salta el dedupe de save).
+    store.import({
+      entries: [
+        { id: "x1", kind: "memory", section: "identidad", content: "El usuario se llama Cesar David Ciprian.", source: "agent", importance: 1, createdAt: 1, updatedAt: 2, lastAccessedAt: 0, accessCount: 0, hash: "x1hash" },
+        { id: "x2", kind: "memory", section: "identidad", content: "me llamo Cesar David Ciprian", source: "conversation", importance: 0.95, createdAt: 1, updatedAt: 3, lastAccessedAt: 0, accessCount: 0, hash: "x2hash" },
+      ] as never,
+    })
+    store.save({ kind: "memory", content: "Reglas de seguridad obligatorias: nunca entres en carpetas existentes de proyectos.", section: "preferencias", source: "agent", importance: 0.9 })
+    const removed = consolidateMemories(store)
+    const remaining = store.list({ kind: "memory" }).map((entry) => entry.content)
+    expect(removed.length).toBeGreaterThanOrEqual(4)
+    expect(remaining.some((content) => content.includes("Tarea completa"))).toBe(false)
+    expect(remaining.some((content) => content === "como me llamo?")).toBe(false)
+    expect(remaining.some((content) => content.includes("pájaros deben ser"))).toBe(false)
+    expect(remaining.filter((content) => content.includes("Cesar David Ciprian"))).toHaveLength(1)
+    expect(remaining.some((content) => content.includes("Reglas de seguridad"))).toBe(true)
+    db.close()
   })
 
   test("save deduplica casi-duplicados por solape de palabras", async () => {

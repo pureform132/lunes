@@ -61,8 +61,14 @@ export function retrieve(entries: MemoryEntry[], options: RetrievalOptions): Ret
     const recency = Math.exp((-Math.LN2 * ageMs) / halfLifeMs)
     const usage = Math.min(1, Math.log1p(entry.accessCount) / Math.log(4))
     const isSoul = entry.kind === "soul"
+    // User-profile entries (identity + standing rules) are always relevant —
+    // the model must know who the user is even when the query doesn't mention it
+    // (Hermes-style always-injected USER profile). Boosted below soul, and exempt
+    // from the zero-relevance skip in selection.
+    const isProfile = entry.kind === "memory" && (entry.section === "identidad" || entry.section === "reglas")
     const score =
       (isSoul && options.includeSoul ? 10 : 0) +
+      (isProfile ? 5 : 0) +
       relevance * 0.55 +
       entry.importance * 0.2 +
       recency * 0.15 +
@@ -82,7 +88,8 @@ export function retrieve(entries: MemoryEntry[], options: RetrievalOptions): Ret
     const cost = estimateTokens(item.entry.content) + 4
     // The soul always fits; other entries respect the budget.
     if (item.entry.kind !== "soul" && tokens + cost > options.tokenBudget) continue
-    if (item.relevance === 0 && item.entry.kind !== "soul" && selected.length > 0) continue
+    const isProfile = item.entry.kind === "memory" && (item.entry.section === "identidad" || item.entry.section === "reglas")
+    if (item.relevance === 0 && item.entry.kind !== "soul" && !isProfile && selected.length > 0) continue
     selected.push(item.entry)
     scores.push({ id: item.entry.id, score: item.score, relevance: item.relevance })
     tokens += cost
@@ -95,8 +102,11 @@ export function formatMemoryBlock(entries: MemoryEntry[]): string {
   if (!entries.length) return ""
   const soul = entries.filter((entry) => entry.kind === "soul")
   const memory = entries.filter((entry) => entry.kind === "memory")
+  const profile = memory.filter((entry) => entry.section === "identidad" || entry.section === "reglas")
+  const episodic = memory.filter((entry) => entry.section !== "identidad" && entry.section !== "reglas")
   const parts: string[] = []
   if (soul.length) parts.push(`## Alma\n${soul.map((entry) => entry.content).join("\n")}`)
-  if (memory.length) parts.push(`## Memoria relevante\n${memory.map((entry) => `- ${entry.content}`).join("\n")}`)
+  if (profile.length) parts.push(`## Perfil del usuario (siempre presente)\n${profile.map((entry) => `- ${entry.content}`).join("\n")}`)
+  if (episodic.length) parts.push(`## Memoria relevante\n${episodic.map((entry) => `- ${entry.content}`).join("\n")}`)
   return parts.join("\n\n")
 }

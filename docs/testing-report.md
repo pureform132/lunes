@@ -8,7 +8,7 @@ Modelo de prueba: **NVIDIA Qwen 4 35B A3B** (`qwen/qwen4-35b-a3b`) vía `https:/
 
 | # | Prueba | Resultado |
 |---|---|---|
-| 1 | Suite automatizada de los 23 archivos de test | ✅ 183/183 (`1430 expect()`, 0 fail) |
+| 1 | Suite automatizada de los 23 archivos de test | ✅ 186/186 (`1460 expect()`, 0 fail) |
 | 2 | Typecheck (`tsc --noEmit`) de los 9 paquetes | ✅ sin errores |
 | 3 | NVIDIA en vivo: streaming de texto + razonamiento | ✅ |
 | 4 | NVIDIA en vivo: turno del agente con tool calling | ✅ |
@@ -71,10 +71,13 @@ Modelo de prueba: **NVIDIA Qwen 4 35B A3B** (`qwen/qwen4-35b-a3b`) vía `https:/
 | 58 | Memoria: clasifica antes de analizar (gusto/regla vs efímero) | ✅ `classifyPrompt` al recibir el prompt (depth 0) → solo frases durables se extraen · scoring ES/EN por frase |
 | 59 | Escritorio: directorio de trabajo elegible y persistido | ✅ selector nativo + botón en TitleBar · `POST /api/workdir` persiste `workdir` en config (sobrevive al cerrar) · backend autostart con ese cwd |
 | 60 | Kanban: rescate de tarjetas zombi `in_progress` sin lock | ✅ `claim()` incluye null-lock · `reclaimStale` ampliado · tick inmediato al arrancar · E2E real: tarjeta atascada → `done` (Bloc de notas) |
+| 61 | Último modelo seleccionado persiste entre sesiones | ✅ `setModel` guarda `provider`+`model` en config (como effort) · probado reiniciando el servidor |
+| 62 | Memoria v2 (adaptada de Hermes, MIT): edad/intereses discretos + perfil siempre presente | ✅ edad con/sin «años» y en palabras · intereses («ando viciado a…») y objetivos · gate trivial · perfil identidad/reglas siempre inyectado · `memory_save` rechaza secretos |
+| 63 | Limpieza de memoria basura (15 → 7 entradas útiles) | ✅ consolidación al arrancar + `POST /api/memory/consolidate`: fuera tareas de subagente, preguntas y duplicados; E2E: «tengo 15 años» se guarda y se recuerda en otra sesión |
 
 ## 1. Suite automatizada
 
-Comando: `bun test packages` (desde `~\lunes`).
+Comando: `bun test packages` (desde `~/lunes`).
 
 | Paquete | Tests | Qué cubre |
 |---|---|---|
@@ -226,8 +229,8 @@ Se excluyen los checkouts de referencia (fuera del repositorio) y los documentos
 
 ## 10. Instalación en Windows
 
-- `script/install.ps1` ejecutado: dependencias instaladas y launcher escrito en `~\bin\lunes.cmd` (directorio ya presente en PATH).
-- Verificación: `~\bin\lunes.cmd --version` → `L.U.N.E.S.
+- `script/install.ps1` ejecutado: dependencias instaladas y launcher escrito en `C:\Users\~\bin\lunes.cmd` (directorio ya presente en PATH).
+- Verificación: `C:\Users\~\bin\lunes.cmd --version` → `L.U.N.E.S.
   0.1.0`.
 - `lunes` sin argumentos abre la TUI; `lunes serve` levanta la API; el resto de comandos están en `lunes --help`.
 - **Binario standalone**: `bun build --compile packages/cli/src/main.ts --outfile dist/lunes.exe` produce un `lunes.exe` de 110 MB con el runtime incluido (no requiere Bun instalado).
@@ -510,7 +513,7 @@ Una auditoría de solo lectura encontró varios puntos que se corrigieron antes 
 - Muestra de voz real con SubQ (`docs/evidence/voice-check.txt`): saludo, identidad, opinión y chiste generados con el diccionario nuevo (p. ej. «Que son el equivalente verbal de un portero que te abre la puerta con una reverencia para dejarte pasar a un portal vacío.»).
 - Medición real (`bun run script/persona-stats.ts --live`, `docs/evidence/persona-stats.txt`):
   ```
-  persona: ~\.lunes\persona.md
+  persona: C:\Users\~\.lunes\persona.md
   chars=17880 estimatedTokens=4470 target=5600
   builtinChars=17881 usesFile=true
   live provider=subq/subq-savant-1.5 baselineInput=32 withPersonaInput=5645 personaTokens=5613
@@ -541,7 +544,7 @@ Una auditoría de solo lectura encontró varios puntos que se corrigieron antes 
 ### Qué pasó realmente
 
 - La petición «oye creame un mario bros en 2d,en un solo html» está en la sesión `ses_my0q7krz4wfw4qkn` (creada desde el escritorio a las 18:50:33; mensaje a las 18:50:49). El inbox quedó en `running` y no hubo texto ni tool visibles hasta las 22:55:51 UTC (~5 min): SubQ Savant 1.5 emitió primero 202.520 caracteres de razonamiento cifrado (`rt1.1…`) y siguió con pasos de razonamiento enormes (un paso con 51.461 tokens de salida). El turno terminó a las 23:05:30 UTC tras 32 respuestas/peticiones del modelo, 1.264.209 tokens de entrada acumulados (1.203.200 de caché = 95,2 %) y 133.403 de salida.
-- **El archivo sí se creó**: `~\lunes\mario.html` (48.298 bytes, 19:04:40). Verificado en Electron: título `Super LUNES Bros`, canvas 800×480, 3.785 muestras no vacías, 0 errores de consola; captura en `docs/evidence/mario-generated.png`.
+- **El archivo sí se creó**: `~/lunes\mario.html` (48.298 bytes, 19:04:40). Verificado en Electron: título `Super LUNES Bros`, canvas 800×480, 3.785 muestras no vacías, 0 errores de consola; captura en `docs/evidence/mario-generated.png`.
 - El último mensaje del modelo fue solo líneas vacías, así que la conversación no mostraba una respuesta final clara. En el escritorio el streaming SSE sí funcionaba (`script/desktop-stream.ts` → 7/7), pero durante minutos solo había un bloque de razonamiento colapsado y cifrado: el chat parecía vacío. Además, la UI no consultaba el inbox al abrir una sesión en marcha ni tenía fallback si se perdía un evento SSE.
 
 ### Cambios
@@ -607,7 +610,7 @@ Petición: llevar a L.U.N.E.S. **todos los comandos slash de la referencia v2.5.
 
 #### Prueba real: LUNES creando un Snake 3D con `/swarm`
 
-Comando ejecutado en `~\lunes\demos\snake-3d`:
+Comando ejecutado en `~/lunes\demos\snake-3d`:
 
 ```powershell
 bun run ../../packages/cli/src/main.ts run "/swarm Crea un juego de Snake en 3D llamado \"Snake 3D\" en un unico archivo HTML autosuficiente llamado snake-3d.html en este directorio. …" --yes --json
@@ -973,6 +976,84 @@ Archivos: `packages/tui/src/{app.ts,views.ts}`, `packages/core/src/{agent.ts,con
 `packages/server/src/routes.ts`, `apps/desktop/{electron/{ipc.ts,preload.ts,main.ts},src/lib/{api.ts,demo.ts,types.ts},src/components/TitleBar.tsx,src/views/SettingsView.tsx,src/styles/base.css,scripts/features-check.cjs}`,
 tests en `packages/{kanban,memory,server}/test/`.
 
+## 14.12 Último modelo persistido y memoria v2 (Hermes-adaptada) con limpieza real (2026-12-26)
+
+Reporte del usuario: (1) el modelo elegido en la TUI no se quedaba al salir/volver («no aparece
+seleccionado el último modelo»); (2) la memoria sigue sin saber qué guardar — le dijo que tenía 15
+y no lo guardó — y acumula basura; pide mejorar el autoaprendizaje incluso con intereses dichos de
+forma disimulada, limpiar la memoria, y copiar/mejorar el sistema de memoria de Hermes Agent
+(`NousResearch/hermes-agent`, MIT © 2025 Nous Research; adaptación con atribución, sin copiar
+código del manager/proveedores, que no es el almacén builtin).
+
+### 1. Persistencia del último modelo
+
+`LunesApp.setModel()` nunca escribía config (a diferencia de `setEffort`): al reiniciar se volvía
+al `provider`/`model` del archivo. Ahora `setModel` persiste `provider`+`model` con
+`patchGlobalConfig` (envuelto en try/catch: persistir jamás rompe el cambio) y actualiza la config
+en memoria. El selector de la TUI ya marcaba activo el modelo del runtime, así que al volver a entrar
+aparece seleccionado el último. Prueba en vivo: `POST /api/model/set` (NVIDIA) → reinicio del
+servidor → `/api/info` sigue en NVIDIA; restaurado después a SubQ/`subq-savant-1.5` en config.
+
+### 2. Memoria v2: clasificar mejor + perfil siempre presente + consolidación
+
+Diagnóstico de «tengo 15» no guardado: sin «años» no había señal; en frase mixta con tarea, el
+empate ganaba lo efímero; y aunque hubiera entrado, la recuperación descartaba entradas sin solape
+con la consulta (el modelo «no sabía»). Cambios (conceptos adaptados de Hermes: gate de prompts
+triviales, perfil de usuario siempre inyectado, scrub de secretos en todo guardado, revisión/
+consolidación periódica):
+
+- **Señales de identidad fuertes (+2)**: edad con dígitos con o sin «años» y en palabras
+  (ES: quince, dieciséis…; EN: fifteen…), «cumplo N», vivo en…, mascota/cumpleaños.
+- **Intereses discretos (+1)**: «ando viciado a…», «me flipa/me mola», «no paro de…», «fan de…»,
+  «mi juego/serie/libro favorito es…» → sección `intereses`. **Objetivos** («quiero aprender…»,
+  «mi meta es…») → `objetivos`. **Reglas** con forma de prohibición («nunca borres…», «no sobrescribas…»)
+  → `reglas`.
+- **Gate trivial**: saludos/acks («hola», «vale, gracias») nunca se minan.
+- **Extracción**: mínimo de frase 8 caracteres («tengo 15» entra); hasta 2 hechos por frase si el
+  segundo es de sección-hecho (identidad/reglas/intereses/objetivos).
+- **Perfil siempre presente**: `retrieve()` puntúa las secciones `identidad`/`reglas` (+5, exentas
+  del skip por relevancia cero) y `formatMemoryBlock` las presenta como «Perfil del usuario
+  (siempre presente)»; el hook además las fusiona si el presupuesto las dejó fuera (máx. 12).
+- **`memory_save` rechaza secretos** (mismo `SECRET_RE` que la extracción).
+- **Consolidación**: `MemoryStore.consolidate(isJunk)` poda basura (slash-tareas, wrappers de
+  subagente, preguntas guardadas como hechos, y entradas `source=conversation` que el clasificador
+  actual marca efímeras) y fusiona casi-duplicados por contención conservando la mejor copia.
+  Corre sola al crear los hooks (arranque) y bajo demanda con `POST /api/memory/consolidate`.
+
+**Limpieza real de la memoria del usuario**: 15 entradas → 6 útiles tras el arranque con el nuevo
+exe (fuera: 2× «Tarea completa del usuario:…», «como me llamo?», `/swarm creame…`, el encargo del
+Pac-Man y el «Objetivo: inventariar…» efímeros, y el fragmento duplicado del nombre), más borrado
+manual de la especificación de pájaros de Angry Birds (sobrevivía por contener «por defecto») y de
+la copia duplicada de la regla de Descargas. Quedan: nombre completo, regla de Descargas (+detalle
+de subcarpeta HTML), nunca sobrescribas, nunca borres y reglas de seguridad.
+
+**E2E en vivo (con NVIDIA, restaurado después)**: sesión A «tengo 15 años y últimamente ando
+viciado al baloncesto…» → la frase se guardó como identidad; sesión B (nueva, sin contexto)
+«¿Cuántos años tengo y a qué ando viciado?» → «Tienes 15 años y ando viciado al baloncesto.»
+(ambos datos recuperados). El dato de prueba del baloncesto se borró tras verificar; la edad
+(que el usuario sí declaró) queda guardada limpia: «El usuario tiene 15 años.» (identidad, 0.9).
+
+### Evidencia
+
+```
+bun test packages --timeout 180000
+ 186 pass · 0 fail · 1460 expect() calls · Ran 186 tests across 23 files. (exit 0;
+ 3 nuevos de memoria: edad/intereses/objetivos/trivial, perfil en retrieval, consolidación)
+bun run typecheck → todos los paquetes OK
+bun run script/tui-qa.ts → 139/139 OK (una corrida dio 138/139 por flakiness de timing
+ en «t desactiva el servidor MCP»; la repetición: 139/139)
+
+lunes.exe recompilado: SHA256 B7567C04C72938700DACB809AD931C2D8E2BC8D622DE3FCC6915AE795276AD59
+memoria real: 15 → 6 entradas (consolidación al arrancar) + edad guardada = 7 útiles
+E2E memoria: sesión B responde «Tienes 15 años y ando viciado al baloncesto.» desde memoria
+E2E modelo: setModel NVIDIA → reinicio → /api/info sigue en nvidia/qwen4-35b-a3b → restaurado SubQ
+npm run dist → exit 0 · release\LUNES Setup 1.0.0.exe (164.108.675 bytes) ·
+  lunes.exe empaquetado == dist\lunes.exe (mismo SHA256 B7567C04…)
+```
+
+Archivos: `packages/app/src/index.ts`, `packages/memory/src/{intelligence.ts,store.ts,retrieval.ts}`,
+`packages/server/src/routes.ts`, tests en `packages/{memory,app,server}/test/`.
+
 ## 15. Puntos bloqueados y limitaciones
 
 1. **Paridad con el backend de referencia**: `docs/parity-matrix.md` documenta 25 capacidades ✅, 14 🟡 y 1 ⛔ de las 40 mínimas, con el hueco exacto de cada una. El único ⛔ es PTY persistente (37), bloqueado en Windows sin un módulo nativo tipo `node-pty`/ConPTY (no hay toolchain C++ en esta máquina). Es la limitación principal del proyecto.
@@ -981,7 +1062,7 @@ tests en `packages/{kanban,memory,server}/test/`.
 4. **Análisis semántico del ASAR**: REA alcanzó el límite de 240 s por fuente y devolvió evidencia parcial; el inventario de 2811 archivos y la extracción de CSS/HTML sí se completaron.
 5. **Capturas lado a lado de Claude**: no se hicieron para no exponer conversaciones privadas del usuario; la comparación es contra tokens y estructura medidos.
 6. **MCP remotos que requieren OAuth** (`elevenlabs`, `composio`, `netlify`, `tripo`): el flujo OAuth (PKCE + registro dinámico + callback + refresh) ya está implementado y probado con un fixture, y la app tiene botón «Iniciar sesión» (la TUI lo tiene en la palette). Queda pendiente que el usuario complete la autorización en el navegador para cada proveedor. ElevenLabs además no ofrece registro dinámico y requiere un `oauth.clientID` (Client ID Metadata Document alojado en una URL pública) en `~/.lunes/config.json`.
-7. **`meganote`**: apunta a `~\Downloads\meganote\mcp_server.py`, que ya no existe en disco; queda desactivado en `~/.lunes/config.json`.
+7. **`meganote`**: apunta a `C:\Users\~\Downloads\meganote\mcp_server.py`, que ya no existe en disco; queda desactivado en `~/.lunes/config.json`.
 8. **Comandos de la app de escritorio**: el popover `/` lista los 53 comandos internos + comandos personalizados + 61 skills; `Enter` con el nombre exacto ejecuta en el servidor (`POST /api/commands/run`), `Tab` completa `/nombre ` para añadir argumentos; un comando personalizado de `.lunes/commands/*.md` se expande en el servidor al enviarse como prompt. `/share` es local (copia JSON + Markdown en `~/.lunes/shares`, no sube nada a internet) y `/update` refresca el catálogo y muestra versión/repositorio (no descarga binarios).
 9. **Credenciales de adia**: el servicio se pudo probar en vivo porque se arrancó localmente; con OAuth/password o bind público haría falta que el usuario aportara la credencial.
 10. **Latencia NVIDIA**: variable (~8–350 s); el proveedor tiene timeout configurable (`LUNES_REQUEST_TIMEOUT_MS`, 10 min por defecto) y el dispatcher de Kanban tiene timeout por tarjeta (30 min por defecto).
@@ -991,7 +1072,7 @@ tests en `packages/{kanban,memory,server}/test/`.
 ## 16. Reproducción
 
 ```powershell
-cd ~\lunes
+cd ~/lunes
 bun install
 bun test packages
 bun run typecheck

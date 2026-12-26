@@ -273,6 +273,48 @@ export class MemoryStore {
     }
   }
 
+  /**
+   * One-shot cleanup (Hermes-style memory review): delete entries the caller's
+   * junk predicate rejects, then merge near-duplicates (token containment ≥0.75,
+   * shared ≥3 — same rule as saveEntry) keeping the most important/recent copy.
+   * Returns the removed entry ids.
+   */
+  consolidate(isJunk: (entry: MemoryEntry) => boolean): string[] {
+    const removed: string[] = []
+    const kept: MemoryEntry[] = []
+    for (const entry of this.list({ kind: "memory", limit: 10_000 })) {
+      if (isJunk(entry)) removed.push(entry.id)
+      else kept.push(entry)
+    }
+    const tokenize = (content: string): Set<string> =>
+      new Set(content.toLowerCase().replace(/\s+/g, " ").split(/[^a-záéíóúñ0-9]+/).filter((word) => word.length > 2))
+    const drop = new Set<string>()
+    for (let i = 0; i < kept.length; i++) {
+      const a = kept[i]!
+      if (drop.has(a.id)) continue
+      const ta = tokenize(a.content)
+      if (ta.size < 4) continue
+      for (let j = i + 1; j < kept.length; j++) {
+        const b = kept[j]!
+        if (drop.has(b.id)) continue
+        const tb = tokenize(b.content)
+        if (tb.size < 4) continue
+        let shared = 0
+        for (const word of ta) if (tb.has(word)) shared++
+        const containment = shared / Math.min(ta.size, tb.size)
+        if (shared < 3 || containment < 0.75) continue
+        const loser =
+          a.importance !== b.importance ? (a.importance < b.importance ? a : b) : a.updatedAt <= b.updatedAt ? a : b
+        drop.add(loser.id)
+        removed.push(loser.id)
+        if (loser.id === a.id) break
+      }
+    }
+    for (const entryID of removed) run(this.db, "DELETE FROM memory_entries WHERE id = ?", entryID)
+    if (removed.length) this.renderFiles()
+    return removed
+  }
+
   export(): { version: 1; exportedAt: number; entries: MemoryEntry[] } {
     return { version: 1, exportedAt: now(), entries: this.list() }
   }

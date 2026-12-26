@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test"
 setDefaultTimeout(30_000)
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DEFAULT_CONFIG, deepMerge, openDatabase, type LunesConfig } from "@lunes/core"
@@ -106,5 +106,11 @@ describe("catálogo de modelos remoto de todos los proveedores", () => {
     expect(model.name).toBe("gemini-remoto-b")
     expect(app.provider.id).toBe("google")
     expect(app.listAllModels().find((entry) => entry.providerID === "google" && entry.id === "gemini-remoto-b")?.active).toBe(true)
+    // La selección persiste como default de arranque (sin reseleccionar al volver).
+    const saved = JSON.parse(readFileSync(join(process.env.LUNES_HOME!, "config.json"), "utf8")) as { provider?: string; model?: string }
+    expect(saved.provider).toBe("google")
+    expect(saved.model).toBe("gemini-remoto-b")
+    expect(app.config.provider).toBe("google")
+    expect(app.config.model).toBe("gemini-remoto-b")
   })
 })

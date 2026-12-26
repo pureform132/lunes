@@ -643,6 +643,7 @@ export function createRoutes(deps: RouteDeps): RouteDefinition[] {
       },
     },
     { method: "DELETE", path: "/api/memory/:id", summary: "Olvida una entrada por id.", tags: ["memory"], handler: ({ app, params }) => json({ removed: app.memory.forget({ id: params.id }) }) },
+    { method: "POST", path: "/api/memory/consolidate", summary: "Limpieza de memoria: poda basura (tareas/preguntas) y fusiona casi-duplicados.", tags: ["memory"], handler: ({ app }) => { const removed = app.consolidateMemory(); return json({ removed: removed.length, ids: removed }) } },
     { method: "GET", path: "/api/memory/export", summary: "Exporta toda la memoria.", tags: ["memory"], handler: ({ app }) => json(app.memory.export()) },
     {
       method: "POST",

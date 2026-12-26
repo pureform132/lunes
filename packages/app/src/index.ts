@@ -63,7 +63,7 @@ import {
   vcsTools,
   vcsWorktrees,
 } from "@lunes/core"
-import { MemoryStore, createMemoryHooks, memoryTools } from "@lunes/memory"
+import { MemoryStore, consolidateMemories, createMemoryHooks, memoryTools } from "@lunes/memory"
 import { AutoSkillCurator } from "@lunes/autoskills"
 import { KanbanBoard, KanbanDispatcher, kanbanTools, type KanbanExecOutcome } from "@lunes/kanban"
 import { AidaBridge, adiaTools } from "@lunes/adia"
@@ -531,6 +531,15 @@ export class LunesApp {
     this.model = model
     this.models = models
     this.runtime.setModel(provider, model)
+    // Persist as the startup default (like effort): the last model you picked
+    // is the one you come back to in TUI and desktop, no re-selecting needed.
+    try {
+      patchGlobalConfig({ provider: providerID, model: modelID })
+      this.config.provider = providerID
+      this.config.model = modelID
+    } catch {
+      // Persistence must never break a model switch.
+    }
     if (sessionID) {
       const session = this.store.get(sessionID)
       if (session) this.store.update(sessionID, { providerID, modelID })
@@ -935,6 +944,11 @@ export class LunesApp {
     this.directory = target
     this.bus.emit("workdir.changed", { directory: target })
     return target
+  }
+
+  /** One-shot memory cleanup (junk prune + near-duplicate merge). Returns removed ids. */
+  consolidateMemory(): string[] {
+    return consolidateMemories(this.memory)
   }
 
   private parseEffortArg(raw: string): ReasoningEffort | undefined {

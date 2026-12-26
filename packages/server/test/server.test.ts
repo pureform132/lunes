@@ -180,6 +180,14 @@ describe("API HTTP", () => {
     expect((await api("GET", "/api/memory")).data.length).toBeGreaterThan(0)
     expect((await api("DELETE", `/api/memory/${saved.data.id}`)).data.removed).toBe(1)
 
+    // Consolidación: la basura con forma de tarea de subagente se poda.
+    const junk = await api("POST", "/api/memory", { content: "Tarea completa del usuario: haz algo efímero", section: "preferencias" })
+    expect(junk.status).toBe(201)
+    const consolidated = await api("POST", "/api/memory/consolidate")
+    expect(consolidated.status).toBe(200)
+    expect(consolidated.data.removed).toBeGreaterThanOrEqual(1)
+    expect((await api("GET", "/api/memory")).data.some((entry: any) => entry.id === junk.data.id)).toBe(false)
+
     const card = (await api("POST", "/api/kanban/cards", { title: "Tarjeta API", status: "backlog", prompt: "di ok" })).data
     await api("POST", `/api/kanban/cards/${card.id}/move`, { status: "ready" })
     expect((await api("GET", "/api/kanban")).data.stats.ready).toBe(1)
