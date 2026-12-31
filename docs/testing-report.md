@@ -75,6 +75,7 @@ Modelo de prueba: **NVIDIA Qwen 4 35B A3B** (`qwen/qwen4-35b-a3b`) vía `https:/
 | 62 | Memoria v2 (adaptada de Hermes, MIT): edad/intereses discretos + perfil siempre presente | ✅ edad con/sin «años» y en palabras · intereses («ando viciado a…») y objetivos · gate trivial · perfil identidad/reglas siempre inyectado · `memory_save` rechaza secretos |
 | 63 | Limpieza de memoria basura (15 → 7 entradas útiles) | ✅ consolidación al arrancar + `POST /api/memory/consolidate`: fuera tareas de subagente, preguntas y duplicados; E2E: «tengo 15 años» se guarda y se recuerda en otra sesión |
 | 64 | Diccionario de personalidad completo del usuario en el system prompt | ✅ `LUNES-SOUL.txt` (las partes 1–5 ya vienen dentro; una sola copia) como `<persona-guide>` separada de las tools · sección botUSE adaptada a `/swarm`+`task` · ~34k tokens de prefijo estable cacheado |
+| 65 | Video demo completa (58 s, estilo bonsái limpio) | ✅ TUI con personalidad · swarm · memoria real · escritorio con cursor · Kanban etiquetado DEMO · CTA a GitHub · todo en español |
 
 ## 1. Suite automatizada
 
@@ -1109,6 +1110,49 @@ Archivos: `packages/core/src/{persona.ts (reescrito),persona-guide.md + persona-
 `script/gen-persona-guide.ts`, `packages/core/src/provider.ts` (ventana mock realista),
 `packages/core/test/context.test.ts`, `mi-backup/persona.md` (respaldo refrescado),
 `~/.lunes/persona.md` (guía viva adaptada).
+
+## 14.14 Video demo completa de L.U.N.E.S. (58 s, estilo bonsái limpio) (2026-12-26)
+
+Nueva demo de producto estilo SaaS (skill `explainer-default` + refuerzos de
+`explainer-high-energy`, dirección `impeccable` sobre el sistema visual incumbente:
+tokens sakura/paper/musgo de `apps/desktop/src/styles/tokens.css`), en español y con el
+producto en uso:
+
+1. **Apertura** sobre papel washi con seda lenta: «Conoce a LUNES.»
+2. **Título** «Tu agente de IA, en tu idioma.» con resaltado sakura y push-in de cámara.
+3. **TUI con personalidad**: prompt tecleado («hoy estoy cansado…») y respuesta cálida/burlona
+   de Lunes en directo dentro de la ventana retro-terminal.
+4. **Swarm**: `/swarm créame un snake 3d jugable` → panel con 4 subagentes (barras + checks
+   escalonados) y cierre «Listo: snake-3d.html creado, verificado y jugable».
+5. **Memoria**: sesión nueva con «¿cuántos años tengo?» → «Tienes 15 años…» (recuperación real
+   de §14.12) con chip de memoria y resaltado.
+6. **Escritorio**: ventana bonsái limpia con **cursor animado** que abre el selector de modelos
+   (click + ripple), pasa el ratón sobre «Savant 1.5» y cierra la pestaña «Ideas» con su ✕.
+7. **Kanban en demo**: tablero con chip «DEMO · EN CONSTRUCCIÓN»; la tarjeta se mueve
+   backlog → listo → hecho, con la nota honesta «el dispatcher ya ejecuta tareas de verdad —
+   esta vista se está puliendo».
+8. **Cierre/CTA**: palabra rotativa («para programar/investigar/crear/organizar»), end card con
+   la URL tecleada `github.com/pureform132/lunes` y llamada «dale una estrella en GitHub».
+
+Audio sintetizado suave a 104 BPM (plucks pentatónicos, ticks de tecleo sincronizados con los
+typewriters, clicks del cursor, notas por subagente completado, campana final), normalizado −16 LUFS.
+Render por bloques `.mkv` de 5,8 s (30 fps, motion blur ×2, 1 worker — la máquina se reinicia bajo
+carga sostenida) + audio aparte, mismo pipeline que §14.10. Las coordenadas del cursor se calibraron
+contra el layout real medido en stills (botón del picker, fila del modelo, ✕ de pestaña).
+
+### Evidencia
+
+```
+ffprobe assets/lunes-demo-completa.mp4: duration=58.000 · 1920x1080 · 30/1 fps · h264+aac
+assets: lunes-demo-completa.mp4 7.041.477 bytes · .gif 1.642.718 bytes (segmento swarm, 12 s) ·
+póster 118.597 bytes · render en 20 bloques .mkv de 2,9 s (30 fps, sin subframes: la máquina
+reinicia bajo carga sostenida; reanudados por bloques verificando duración)
+stills de control: check-demo.png (18 frames) + check2/check3 (coordenadas del cursor calibradas
+contra el layout: picker, fila del modelo y ✕ de pestaña) · frame final verificado (end card)
+```
+
+Archivos: `video/demo-completa.html` (fuente, pipeline `seek(t)`), `assets/lunes-demo-completa.mp4`,
+`assets/lunes-demo-completa.gif`, `assets/lunes-demo-completa-poster.jpg`, README con la demo destacada.
 
 ## 15. Puntos bloqueados y limitaciones
 

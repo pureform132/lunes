@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>L.U.N.E.S. — demo completa</title>
+<style>
+  @font-face { font-family:'VT323'; src:url('fonts/vt323-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Inter Tight'; font-weight:700; src:url('fonts/inter-tight-latin-700-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Inter Tight'; font-weight:900; src:url('fonts/inter-tight-latin-900-normal.woff2') format('woff2'); }
+  @font-face { font-family:'JetBrains Mono'; font-weight:400; src:url('fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family:'JetBrains Mono'; font-weight:700; src:url('fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Instrument Serif'; font-style:italic; src:url('fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; background:#0d0a10; overflow:hidden; font-family:'Inter Tight','Segoe UI',sans-serif; }
+  #stage { position:absolute; left:0; top:0; width:1920px; height:1080px; background:#f3ebdc; overflow:hidden; transform-origin:0 0; }
+  .layer { position:absolute; inset:0; visibility:hidden; }
+  .cam { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  /* seda de fondo (bandas diagonales lentas vía transform) */
+  #silk { position:absolute; width:3400px; height:2000px; left:-700px; top:-500px; opacity:.55;
+    background:linear-gradient(115deg, rgba(214,72,127,0) 0%, rgba(214,72,127,.14) 22%, rgba(168,117,27,.10) 38%, rgba(79,122,69,.12) 55%, rgba(214,72,127,0) 78%); }
+  .vig { position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(42,28,32,.14) 100%); pointer-events:none; }
+  /* títulos */
+  .titleLine { font-size:47px; line-height:1.18; font-weight:700; color:#2a1c20; text-align:center; max-width:1250px; letter-spacing:-.01em; }
+  .titleLine .w { display:inline-block; }
+  .hl-wrap { position:relative; display:inline-block; padding:0 10px; }
+  .hl-box { position:absolute; left:0; right:0; top:52%; height:52%; background:rgba(214,72,127,.24); border-radius:8px; transform-origin:left center; }
+  .hl-text { position:relative; }
+  /* open / closer wordmark */
+  .wordmark { font-family:'Inter Tight','Segoe UI',sans-serif; font-weight:700; color:#2a1c20; letter-spacing:-.02em; line-height:.95; }
+  .wordmark .dot { color:#d6487f; }
+  .smallWord { font-size:34px; color:rgba(42,28,32,.55); letter-spacing:.14em; font-weight:700; }
+  .monoLine { font-family:'JetBrains Mono',monospace; color:rgba(42,28,32,.66); }
+  /* ventanas */
+  .win { background:#fbf6ec; border:1px solid rgba(42,28,32,.16); border-radius:22px; box-shadow:0 30px 70px rgba(42,28,32,.20); overflow:hidden; }
+  /* TUI oscura */
+  .tui { background:#17101f; border:1px solid rgba(243,233,223,.16); border-radius:20px; box-shadow:0 34px 80px rgba(23,16,31,.45); color:#f3e9df; font-family:'VT323',monospace; overflow:hidden; }
+  .tui-bar { display:flex; align-items:center; gap:10px; padding:16px 24px; border-bottom:1px solid rgba(243,233,223,.12); font-size:26px; color:#ffb9d4; }
+  .tui-bar .sq { width:15px; height:15px; border-radius:4px; }
+  .tui-body { padding:26px 34px 20px; }
+  .tline { font-size:37px; line-height:1.34; white-space:nowrap; color:#f3e9df; }
+  .tline .who { color:#ff9ec4; }
+  .tline .ok { color:#a3c47c; }
+  .tline .dim { color:rgba(243,233,223,.62); }
+  .tui-status { padding:13px 24px; border-top:1px solid rgba(243,233,223,.12); font-size:24px; color:rgba(243,233,223,.55); display:flex; justify-content:space-between; }
+  .caret { background:#ff9ec4; color:#17101f; padding:0 1px; }
+  /* chat claro (memoria) */
+  .bubble { border-radius:18px; padding:16px 22px; font-size:31px; line-height:1.3; max-width:78%; }
+  .bubble.user { background:#efe4d0; color:#2a1c20; align-self:flex-end; border-bottom-right-radius:6px; }
+  .bubble.lunes { background:#fffdf8; border:1px solid rgba(42,28,32,.14); color:#2a1c20; align-self:flex-start; border-bottom-left-radius:6px; margin-top:18px; }
+  .memchip { display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:8px 14px; border-radius:999px; background:rgba(79,122,69,.16); color:#355a30; font-size:20px; font-weight:700; letter-spacing:.06em; }
+  /* escritorio */
+  .desk-side { width:330px; background:#f8f1e5; border-right:1px solid rgba(42,28,32,.12); padding:22px 18px; }
+  .desk-row { padding:13px 16px; border-radius:12px; font-size:23px; color:#2a1c20; margin-bottom:8px; }
+  .desk-row.on { background:rgba(214,72,127,.16); font-weight:700; }
+  .desk-main { flex:1; display:flex; flex-direction:column; }
+  .desk-tabs { display:flex; gap:8px; padding:16px 22px 0; }
+  .desk-tab { display:inline-flex; align-items:center; gap:10px; padding:10px 16px; border-radius:12px 12px 0 0; background:#efe4d0; font-size:22px; color:#2a1c20; border:1px solid rgba(42,28,32,.12); border-bottom:none; }
+  .desk-tab.active { background:#fffdf8; font-weight:700; }
+  .desk-tab .x { color:#b03364; font-weight:900; }
+  .picker-btn { display:inline-flex; align-items:center; gap:9px; padding:11px 18px; border-radius:999px; border:1px solid rgba(42,28,32,.20); background:#fffdf8; font-size:23px; font-weight:700; color:#2a1c20; }
+  .dropdown { background:#fffdf8; border:1px solid rgba(42,28,32,.18); border-radius:16px; box-shadow:0 22px 50px rgba(42,28,32,.22); padding:10px; width:430px; }
+  .dd-group { font-size:16px; letter-spacing:.12em; color:rgba(42,28,32,.5); padding:8px 12px 4px; font-weight:700; }
+  .dd-row { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-radius:10px; font-size:21px; color:#2a1c20; }
+  .dd-row.on { background:rgba(214,72,127,.14); font-weight:700; }
+  .dd-check { color:#d6487f; font-weight:900; }
+  .composer { margin:0 22px 20px; border:1px solid rgba(42,28,32,.18); border-radius:999px; padding:16px 24px; font-size:24px; color:rgba(42,28,32,.45); background:#fffdf8; }
+  #cursor { position:absolute; width:44px; height:44px; z-index:80; pointer-events:none; filter:drop-shadow(0 3px 6px rgba(42,28,32,.35)); }
+  .ripple { position:absolute; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; border:3px solid rgba(214,72,127,.8); z-index:79; pointer-events:none; }
+  /* kanban */
+  .kb-col { flex:1; background:rgba(251,246,236,.75); border:1px solid rgba(42,28,32,.14); border-radius:18px; padding:20px; min-height:330px; }
+  .kb-head { font-size:19px; letter-spacing:.16em; font-weight:700; color:rgba(42,28,32,.55); margin-bottom:16px; }
+  .kb-card { background:#fffdf8; border:1px solid rgba(42,28,32,.16); border-radius:14px; padding:18px 20px; font-size:25px; font-weight:700; color:#2a1c20; box-shadow:0 10px 24px rgba(42,28,32,.12); }
+  .demo-chip { position:absolute; top:-19px; right:26px; background:#a8751b; color:#fff8ec; font-size:19px; font-weight:900; letter-spacing:.14em; padding:9px 18px; border-radius:999px; box-shadow:0 10px 24px rgba(42,28,32,.25); }
+  /* closer */
+  .rot-wrap { display:inline-block; position:relative; }
+  .rot-word { display:inline-block; color:#b03364; font-weight:900; }
+  .star-cta { display:inline-flex; align-items:center; gap:12px; font-size:27px; font-weight:700; color:#2a1c20; }
+  /* controles preview */
+  #controls { position:absolute; left:0; right:0; bottom:0; height:54px; background:rgba(18,13,20,.88); display:none; align-items:center; gap:16px; padding:0 20px; z-index:100; color:#f3e9df; font-size:14px; font-family:'JetBrains Mono',monospace; }
+  #controls input[type=range] { flex:1; }
+  #controls button { background:#2a1c20; color:#f3e9df; border:1px solid #4a3a24; padding:6px 16px; border-radius:8px; cursor:pointer; font-family:inherit; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="silk"></div>
+
+  <!-- OPEN -->
+  <div class="layer" id="L-open"><div class="cam" id="camOpen">
+    <div style="text-align:center">
+      <div class="smallWord" id="openKicker">CONOCE A</div>
+      <div class="wordmark" id="openMark" style="font-size:150px; margin-top:10px;">LUNES<span class="dot">.</span></div>
+      <div class="monoLine" id="openSub" style="font-size:25px; letter-spacing:.3em; margin-top:16px;">LOCAL UNIFIED NEURAL EXECUTION SYSTEM</div>
+    </div>
+  </div></div>
+
+  <!-- ASK -->
+  <div class="layer" id="L-ask"><div class="cam" id="camAsk">
+    <div class="titleLine" style="font-size:64px;">
+      <span class="w">Tu</span> <span class="w">agente</span> <span class="w">de</span> <span class="w">IA,</span>
+      <span class="hl-wrap"><span class="hl-box" id="askHl"></span><span class="hl-text"><span class="w">en</span> <span class="w">tu</span> <span class="w">idioma.</span></span></span>
+    </div>
+  </div></div>
+
+  <!-- CH1 TUI personalidad -->
+  <div class="layer" id="L-tui">
+    <div class="cam" id="camTui" style="flex-direction:column; gap:44px;">
+      <div class="titleLine" id="tuiTitle" style="font-size:42px;">Habla como una persona. No responde como un chatbot.</div>
+      <div class="tui" id="tuiWin" style="width:1420px;">
+        <div class="tui-bar"><span class="sq" style="background:#ff9ec4"></span><span class="sq" style="background:#a3c47c"></span><span class="sq" style="background:#e8c27a"></span><span style="margin-left:10px;">L.U.N.E.S. — TERMINAL</span></div>
+        <div class="tui-body">
+          <div class="tline"><span class="who">❯ tú&nbsp;</span><span id="tuiUser"></span><span class="caret" id="tuiCaret1">▌</span></div>
+          <div class="tline" style="margin-top:16px;"><span class="who">❀ Lunes&nbsp;</span><span id="tuiReply"></span><span class="caret" id="tuiCaret2">▌</span></div>
+          <div class="tline dim" style="margin-top:14px; font-size:30px;" id="tuiNote">recuerda tu nombre, tu edad y cómo te gustan las respuestas</div>
+        </div>
+        <div class="tui-status"><span>SubQ · savant-1.5 · esfuerzo alto</span><span>ctx 40% · listo</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CH2 SWARM -->
+  <div class="layer" id="L-swarm">
+    <div class="cam" id="camSwarm" style="flex-direction:column; gap:44px;">
+      <div class="titleLine" id="swTitle" style="font-size:42px;">¿Una tarea grande? La parte en equipo.</div>
+      <div class="tui" id="swWin" style="width:1420px;">
+        <div class="tui-body">
+          <div class="tline"><span class="who">❯ tú&nbsp;</span><span id="swPrompt"></span><span class="caret" id="swCaret">▌</span></div>
+          <div id="swPanel" style="margin-top:24px; border:1px solid rgba(243,233,223,.16); border-radius:14px; padding:22px 26px; background:rgba(243,233,223,.04);">
+            <div style="display:flex; justify-content:space-between; font-size:30px; color:#ffb9d4;"><span>⚡ Enjambre · <span id="swCount">0/4</span> terminados · máx. 5 a la vez</span><span style="color:rgba(243,233,223,.6)">estrategia: el juego por piezas</span></div>
+            <div id="swRows"></div>
+          </div>
+          <div class="tline" id="swFinal" style="margin-top:22px;"><span class="ok">✓ Listo:</span> snake-3d.html creado, verificado y jugable en el navegador</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CH3 MEMORIA -->
+  <div class="layer" id="L-mem">
+    <div class="cam" id="camMem" style="flex-direction:column; gap:44px;">
+      <div class="titleLine" id="memTitle" style="font-size:42px;">Te recuerda. No tienes que repetirte.</div>
+      <div class="win" id="memWin" style="width:1180px; padding:36px 40px;">
+        <div style="display:flex; flex-direction:column;">
+          <div class="bubble user"><span id="memUser"></span></div>
+          <div class="bubble lunes"><span id="memA"></span><span class="hl-wrap" style="margin-left:2px;"><span class="hl-box" id="memHl"></span><span class="hl-text" id="memHlText"></span></span><span id="memB"></span></div>
+          <div><span class="memchip" id="memChip">◆ Memoria recuperada · identidad + preferencias</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CH4 ESCRITORIO + cursor -->
+  <div class="layer" id="L-desk">
+    <div class="cam" id="camDesk" style="flex-direction:column; gap:40px;">
+      <div class="titleLine" id="deskTitle" style="font-size:42px;">Y en el escritorio, con el mismo jardín.</div>
+      <div class="win" id="deskWin" style="width:1500px; height:620px; display:flex; position:relative;">
+        <div class="desk-side">
+          <div style="font-size:21px; letter-spacing:.14em; color:rgba(42,28,32,.5); font-weight:700; margin-bottom:16px;">CONVERSACIONES</div>
+          <div class="desk-row on">Snake 3D con el enjambre</div>
+          <div class="desk-row">Ideas de negocio</div>
+          <div class="desk-row">Estudio de japonés</div>
+          <div class="desk-row">Organizar Descargas</div>
+        </div>
+        <div class="desk-main">
+          <div class="desk-tabs">
+            <span class="desk-tab active">Snake 3D <span class="x">✕</span></span>
+            <span class="desk-tab" id="tab2">Ideas <span class="x">✕</span></span>
+            <span class="desk-tab">+ Nueva</span>
+          </div>
+          <div style="padding:26px 30px; flex:1;">
+            <div class="bubble user" style="font-size:26px;">hazme un snake 3d y déjalo en Descargas</div>
+            <div class="bubble lunes" style="font-size:26px;">Hecho. Lo tienes en Descargas, verificado y jugable.</div>
+            <div style="margin-top:26px; display:flex; align-items:center; gap:14px; position:relative;">
+              <span class="picker-btn" id="modelBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b03364" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/><circle cx="12" cy="12" r="3.2"/></svg>
+                SubQ · Savant 1.5 <span style="color:rgba(42,28,32,.5)">▾</span>
+              </span>
+              <span class="picker-btn" style="font-weight:500; color:rgba(42,28,32,.65);">Esfuerzo: alto</span>
+              <span class="picker-btn" style="font-weight:500; color:rgba(42,28,32,.65);">Build</span>
+            </div>
+            <div class="dropdown" id="modelDd" style="position:absolute; left:360px; top:326px; opacity:0; z-index:30; transform-origin:top left;">
+              <div class="dd-group">SUBQ</div>
+              <div class="dd-row on" id="ddOn"><span>Savant 1.5</span><span class="dd-check">✓</span></div>
+              <div class="dd-row"><span>Savant 1.3</span></div>
+              <div class="dd-group">NVIDIA</div>
+              <div class="dd-row"><span>Qwen 4 35B</span></div>
+              <div class="dd-group">GOOGLE</div>
+              <div class="dd-row"><span>Gemini 2.5 Pro</span></div>
+            </div>
+          </div>
+          <div class="composer">Escribe un mensaje… (@skills · /comandos)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CH5 KANBAN demo -->
+  <div class="layer" id="L-kanban">
+    <div class="cam" id="camKb" style="flex-direction:column; gap:44px;">
+      <div class="titleLine" id="kbTitle" style="font-size:42px;">Kanban: en demo, todavía brotando.</div>
+      <div style="position:relative; width:1380px;">
+        <span class="demo-chip" id="demoChip">DEMO · EN CONSTRUCCIÓN</span>
+        <div class="win" style="display:flex; gap:20px; padding:28px;">
+          <div class="kb-col"><div class="kb-head">BACKLOG</div><div class="kb-card" id="kbCard" style="position:relative;">Publicar la demo</div></div>
+          <div class="kb-col"><div class="kb-head">LISTO</div><div id="kbSlotReady" style="height:90px;"></div></div>
+          <div class="kb-col"><div class="kb-head">HECHO</div><div id="kbSlotDone" style="height:90px;"></div></div>
+        </div>
+      </div>
+      <div style="font-family:'Instrument Serif',serif; font-style:italic; font-size:34px; color:rgba(42,28,32,.66);" id="kbNote">el dispatcher ya ejecuta tareas de verdad — esta vista se está puliendo</div>
+    </div>
+  </div>
+
+  <!-- CLOSER -->
+  <div class="layer" id="L-close">
+    <div class="cam" id="camClose" style="flex-direction:column; gap:30px;">
+      <div class="titleLine" id="closeSentence" style="font-size:56px;">Tu agente para <span class="rot-wrap"><span class="rot-word" id="rotWord">programar</span></span> en L.U.N.E.S.</div>
+      <div class="wordmark" id="closeMark" style="font-size:170px; margin-top:26px;">LUNES<span class="dot">.</span></div>
+      <div class="monoLine" id="closeUrl" style="font-size:36px; letter-spacing:.14em;"><span id="urlTxt"></span><span id="urlCaret" style="color:#d6487f;">▌</span></div>
+      <div class="star-cta" id="closeStar">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="#a8751b"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>
+        <span>Si te gusta, dale una estrella en GitHub</span>
+      </div>
+      <div class="monoLine" id="closeSub" style="font-size:22px; letter-spacing:.26em;">MIT · WINDOWS · EN ESPAÑOL</div>
+    </div>
+  </div>
+
+  <!-- cursor del escritorio (capa propia, sobre L-desk) -->
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M5 2 L19 12 L11.5 13.5 L14.5 21 L11 22.5 L8.2 15 L5 18 Z" fill="#2a1c20" stroke="#fbf6ec" stroke-width="1.6"/></svg>
+  <div class="ripple" id="rip1" style="opacity:0;"></div>
+  <div class="ripple" id="rip2" style="opacity:0;"></div>
+  <div class="ripple" id="rip3" style="opacity:0;"></div>
+  <div class="vig"></div>
+
+  <div id="controls">
+    <button id="playBtn">Play</button>
+    <input id="scrub" type="range" min="0" max="58" step="0.01" value="0">
+    <span id="timeLbl">0.0s</span>
+  </div>
+</div>
+
+<script>
+/* ================= helpers ================= */
+function spring(t, w = 14, z = 0.82) {
+  if (t <= 0) return 0;
+  if (z >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+}
+const kf = keys => t => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) { const [a, va] = keys[i - 1], [b, vb, e = ease] = keys[i]; if (t <= b) return lerp(va, vb, e((t - a) / (b - a))); } return keys[keys.length - 1][1]; };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = x => (x = clamp(x), 1 - Math.pow(1 - x, 3));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const $ = id => document.getElementById(id);
+
+/* ================= beat sheet (58 s, 104 BPM bed) =================
+   0.0–4.2   OPEN: «Conoce a» + LUNES. sobre seda            campana suave 1.4
+   4.2–7.0   ASK: título con highlight «en tu idioma»        whoosh push 4.2
+   7.0–17    CH1 TUI personalidad (título → terminal)        ticks de tecleo 9.8/12.0
+   17–28     CH2 SWARM: prompt + panel, 4 agentes            ticks 19.4, notas 21.6/23.2/24.8/26.4
+   28–37     CH3 MEMORIA: pregunta → respuesta con memoria   ticks 30.8, chip 32.4, highlight 35.2
+   37–46     CH4 ESCRITORIO: cursor → picker → pestaña ✕     clicks 41.5/44.0/45.6
+   46–51     CH5 KANBAN demo: tarjeta backlog→ready→done     tick 48.8, ding 49.6
+   51–58     CLOSER: palabra rotativa + end card + CTA ★     chime 54.5, ring 55.5
+=================================================================== */
+const DUR = 58.0;
+window.VIDEO = { w: 1920, h: 1080, duration: DUR };
+const el = {};
+for (const id of ['silk','L-open','L-ask','L-tui','L-swarm','L-mem','L-desk','L-kanban','L-close','openKicker','openMark','openSub','camAsk','askHl','tuiTitle','tuiWin','tuiUser','tuiReply','tuiCaret1','tuiCaret2','tuiNote','camTui','swTitle','swWin','swPrompt','swCaret','swPanel','swCount','swRows','swFinal','camSwarm','memTitle','memWin','memUser','memA','memHlText','memHl','memB','memChip','camMem','deskTitle','deskWin','camDesk','modelDd','tab2','cursor','rip1','rip2','rip3','kbTitle','kbCard','demoChip','kbNote','camKb','closeSentence','rotWord','closeMark','urlTxt','urlCaret','closeStar','closeSub','camClose']) el[id] = $(id);
+// filas del swarm: [título, rol, inicio tick, fin tick]
+const SWARM = [
+  ['Motor del juego', 'programador · general', 21.6, 23.2],
+  ['Serpiente y controles', 'programador · general', 22.1, 24.6],
+  ['Tablero 3D y cámara', 'diseñador · general', 22.6, 26.0],
+  ['Verificación en navegador', 'verificador · explore', 24.9, 26.4],
+];
+const swRowEls = SWARM.map(([title, role]) => {
+  const d = document.createElement('div');
+  d.style.cssText = 'display:flex; align-items:center; gap:16px; padding:13px 4px; border-top:1px solid rgba(243,233,223,.10); font-size:31px;';
+  d.innerHTML = `<span class="swGlyph" style="width:34px; text-align:center; color:#ffb9d4;">◐</span><span style="flex:1;">${title}</span><span style="color:rgba(243,233,223,.55); font-size:26px;">${role}</span><span class="swBarWrap" style="width:190px; height:12px; border-radius:6px; background:rgba(243,233,223,.14); overflow:hidden;"><span class="swBar" style="display:block; height:100%; width:0%; background:#a3c47c;"></span></span><span class="swState" style="width:150px; text-align:right; color:rgba(243,233,223,.6); font-size:26px;">en cola</span>`;
+  el.swRows.appendChild(d);
+  return { root: d, glyph: d.querySelector('.swGlyph'), bar: d.querySelector('.swBar'), state: d.querySelector('.swState') };
+});
+const TUI_USER = 'hoy estoy cansado, háblame un rato';
+const TUI_REPLY = 'Uy, modo batería al 3%. ¿Café y ansiedad otra vez? Te conozco. Hoy no tocas nada productivo, punto.';
+const SW_PROMPT = '/swarm créame un snake 3d jugable';
+const MEM_USER = '¿cuántos años tengo?';
+const MEM_A = 'Tienes ';
+const MEM_HL = '15 años';
+const MEM_B = '. Y todo lo que te haga va a Descargas, como siempre pediste.';
+const URLTXT = 'github.com/pureform132/lunes';
+const ROT = ['programar', 'investigar', 'crear', 'organizar'];
+
+function fade(layer, t, tin, tout) {
+  const o = clamp(seg(t, tin, tin + 0.5)) * clamp(1 - seg(t, tout - 0.4, tout));
+  layer.style.visibility = (t >= tin - 0.01 && t <= tout + 0.01) ? 'visible' : 'hidden';
+  layer.style.opacity = o.toFixed(3);
+  return o;
+}
+function typeText(elm, full, t, a, b) {
+  const n = Math.floor(seg(t, a, b) * full.length + 0.0001);
+  elm.textContent = full.slice(0, n);
+}
+function blink(elm, t, from, to) {
+  elm.style.opacity = (t >= from && t < to && ((t * 1.6) % 1) < 0.55) ? 1 : 0;
+}
+function pop(elm, t, start, dur = 0.34) {
+  const u = seg(t, start, start + dur);
+  elm.style.opacity = clamp(u * 3).toFixed(3);
+  elm.style.transform = 'scale(' + (0.85 + 0.15 * spring(u, 15, 0.75)).toFixed(3) + ')';
+}
+// Camino del cursor (coordenadas de stage): bezier suave por puntos con easing entre tramos
+const CURSOR_KEYS = [
+  [39.4, -80, 1150], [40.3, 540, 620], [41.3, 690, 564],       // entra y va al botón del picker (41.5 click)
+  [42.6, 690, 564], [43.4, 785, 660], [44.0, 785, 660],       // baja a la fila SubQ (click 44.0)
+  [44.8, 800, 480], [45.4, 817, 314], [45.6, 817, 314],       // sube a la ✕ de la pestaña 2 (click 45.6)
+  [46.4, 960, 560],
+];
+function cursorPos(t) {
+  const K = CURSOR_KEYS;
+  if (t <= K[0][0]) return { x: K[0][1], y: K[0][2] };
+  for (let i = 1; i < K.length; i++) {
+    const [t1, x1, y1] = K[i - 1], [t2, x2, y2] = K[i];
+    if (t <= t2) {
+      const u = ease(clamp((t - t1) / (t2 - t1)));
+      // arco suave entre puntos (eleva el punto medio)
+      const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 36;
+      const ax = lerp(lerp(x1, mx, u), lerp(mx, x2, u), u);
+      const ay = lerp(lerp(y1, my, u), lerp(my, y2, u), u);
+      return { x: ax, y: ay };
+    }
+  }
+  const L = K[K.length - 1]; return { x: L[1], y: L[2] };
+}
+function rippleAt(elm, t, clickT, x, y) {
+  const u = seg(t, clickT, clickT + 0.45);
+  elm.style.left = x + 'px'; elm.style.top = y + 'px';
+  elm.style.opacity = (u > 0 && u < 1 ? (1 - u) * 0.9 : 0).toFixed(3);
+  elm.style.transform = 'scale(' + (0.4 + 1.5 * easeOut(u)).toFixed(3) + ')';
+}
+// Kanban: la tarjeta salta de columna por tramos (x en px dentro del tablero)
+function kbCardPos(t) {
+  // columnas: backlog x0=0 → ready x=467 → done x=934 (ancho col ~440 + gap)
+  const x = kf([[48.0, 0], [48.7, 0], [49.3, 467], [49.9, 467], [50.4, 934]])(t);
+  const y = -Math.sin(clamp(seg(t, 48.7, 49.3)) * Math.PI) * 14 - Math.sin(clamp(seg(t, 49.9, 50.4)) * Math.PI) * 14;
+  return { x, y };
+}
+const askWords = [...document.querySelectorAll('#L-ask .w')];
+
+window.seek = function (tRaw) {
+  const t = ((tRaw % DUR) + DUR) % DUR;
+  el.silk.style.transform = 'translateX(' + (-140 + t * 9).toFixed(1) + 'px) translateY(' + Math.sin(t * 0.35) * 24 + 'px)';
+
+  /* OPEN */
+  fade(el['L-open'], t, 0, 4.4);
+  el.openKicker.style.opacity = seg(t, 0.3, 0.9).toFixed(3);
+  el.openKicker.style.transform = 'translateY(' + ((1 - seg(t, 0.3, 0.9)) * 16).toFixed(1) + 'px)';
+  { const u = seg(t, 1.1, 1.9); el.openMark.style.opacity = clamp(u * 2).toFixed(3); el.openMark.style.transform = 'scale(' + (0.9 + 0.1 * spring(u, 13, 0.8)).toFixed(3) + ')'; }
+  el.openSub.style.opacity = seg(t, 2.0, 2.7).toFixed(3);
+
+  /* ASK */
+  fade(el['L-ask'], t, 4.2, 7.2);
+  askWords.forEach((w, i) => {
+    const u = seg(t, 4.35 + i * 0.22, 4.75 + i * 0.22);
+    w.style.opacity = u.toFixed(3);
+    w.style.transform = 'translateY(' + ((1 - u) * 14).toFixed(1) + 'px)';
+  });
+  el.askHl.style.transform = 'scaleX(' + easeOut(seg(t, 5.7, 6.3)).toFixed(3) + ')';
+  el.camAsk.style.transform = 'scale(' + kf([[4.2, 1], [7.0, 1.3]])(t).toFixed(3) + ')';
+
+  /* CH1 TUI */
+  fade(el['L-tui'], t, 7.0, 17.2);
+  pop(el.tuiTitle, t, 7.3);
+  { const u = seg(t, 9.0, 9.6); el.tuiWin.style.opacity = clamp(u * 2).toFixed(3); el.tuiWin.style.transform = 'scale(' + (0.94 + 0.06 * easeOut(u)).toFixed(3) + ') translateY(' + ((1 - u) * 22).toFixed(1) + 'px)'; }
+  typeText(el.tuiUser, TUI_USER, t, 9.9, 11.7);
+  blink(el.tuiCaret1, t, 9.9, 12.0);
+  typeText(el.tuiReply, TUI_REPLY, t, 12.1, 15.4);
+  blink(el.tuiCaret2, t, 12.1, 16.6);
+  el.tuiNote.style.opacity = seg(t, 15.6, 16.2).toFixed(3);
+  el.camTui.style.transform = 'scale(' + kf([[7.0, 1], [17.0, 1.07]])(t).toFixed(3) + ')';
+
+  /* CH2 SWARM */
+  fade(el['L-swarm'], t, 17.0, 28.2);
+  pop(el.swTitle, t, 17.3);
+  { const u = seg(t, 19.0, 19.6); el.swWin.style.opacity = clamp(u * 2).toFixed(3); el.swWin.style.transform = 'scale(' + (0.94 + 0.06 * easeOut(u)).toFixed(3) + ') translateY(' + ((1 - u) * 22).toFixed(1) + 'px)'; }
+  typeText(el.swPrompt, SW_PROMPT, t, 19.6, 21.2);
+  blink(el.swCaret, t, 19.6, 21.8);
+  el.swPanel.style.opacity = seg(t, 21.3, 21.9).toFixed(3);
+  let doneCount = 0;
+  SWARM.forEach(([title, role, a, b], i) => {
+    const row = swRowEls[i];
+    const u = seg(t, a, b);
+    const done = t >= b;
+    if (done) doneCount++;
+    row.bar.style.width = (u * 100).toFixed(1) + '%';
+    row.glyph.textContent = done ? '✓' : (t >= a ? '◐' : '○');
+    row.glyph.style.color = done ? '#a3c47c' : '#ffb9d4';
+    row.state.textContent = done ? 'informe ✓' : (t >= a ? Math.round(u * 100) + '%' : 'en cola');
+    row.root.style.opacity = (t >= a - 0.4 ? clamp(seg(t, a - 0.4, a)) : 0.45).toFixed(3);
+  });
+  el.swCount.textContent = doneCount + '/4';
+  { const u = seg(t, 26.9, 27.4); el.swFinal.style.opacity = u.toFixed(3); el.swFinal.style.transform = 'translateY(' + ((1 - u) * 12).toFixed(1) + 'px)'; }
+  el.camSwarm.style.transform = 'scale(' + kf([[17.0, 1], [28.0, 1.09]])(t).toFixed(3) + ')';
+
+  /* CH3 MEMORIA */
+  fade(el['L-mem'], t, 28.0, 37.2);
+  pop(el.memTitle, t, 28.3);
+  { const u = seg(t, 30.0, 30.7); el.memWin.style.opacity = clamp(u * 2).toFixed(3); el.memWin.style.transform = 'scale(' + (0.94 + 0.06 * easeOut(u)).toFixed(3) + ') translateY(' + ((1 - u) * 22).toFixed(1) + 'px)'; }
+  typeText(el.memUser, MEM_USER, t, 30.9, 32.3);
+  typeText(el.memA, MEM_A, t, 32.9, 33.7);
+  typeText(el.memHlText, MEM_HL, t, 33.7, 34.3);
+  typeText(el.memB, MEM_B, t, 34.3, 36.2);
+  el.memHl.style.transform = 'scaleX(' + easeOut(seg(t, 35.3, 36.0)).toFixed(3) + ')';
+  el.memHl.style.opacity = '1';
+  pop(el.memChip, t, 32.5, 0.4);
+  el.camMem.style.transform = 'scale(' + kf([[28.0, 1], [37.0, 1.06]])(t).toFixed(3) + ')';
+
+  /* CH4 ESCRITORIO */
+  fade(el['L-desk'], t, 37.0, 46.2);
+  pop(el.deskTitle, t, 37.3);
+  { const u = seg(t, 39.0, 39.7); el.deskWin.style.opacity = clamp(u * 2).toFixed(3); el.deskWin.style.transform = 'scale(' + (0.95 + 0.05 * easeOut(u)).toFixed(3) + ') translateY(' + ((1 - u) * 22).toFixed(1) + 'px)'; }
+  el.modelDd.style.opacity = seg(t, 41.7, 42.2).toFixed(3);
+  el.modelDd.style.transform = 'translateY(' + ((1 - seg(t, 41.7, 42.3)) * 18).toFixed(1) + 'px) scale(' + (0.96 + 0.04 * easeOut(seg(t, 41.7, 42.3))).toFixed(3) + ')';
+  { // la pestaña 2 se cierra con el click de 45.6
+    const u = seg(t, 45.6, 45.95);
+    el.tab2.style.transform = 'scaleX(' + (1 - u).toFixed(3) + ')';
+    el.tab2.style.opacity = (1 - u).toFixed(3);
+  }
+  el.camDesk.style.transform = 'scale(' + kf([[37.0, 1], [46.0, 1.05]])(t).toFixed(3) + ')';
+  // cursor + ripples (sobre el stage; la ventana está centrada con offset conocido)
+  const deskOn = t >= 39.2 && t < 46.2;
+  el.cursor.style.visibility = deskOn ? 'visible' : 'hidden';
+  if (deskOn) {
+    const pos = cursorPos(t);
+    // el camDesk escala la ventana; el cursor va en coords de stage: compensamos con el mismo factor centrado
+    const sc = kf([[37.0, 1], [46.0, 1.05]])(t);
+    const cx = 960 + (pos.x - 960) * sc, cy = 540 + (pos.y - 540) * sc;
+    el.cursor.style.left = cx + 'px';
+    el.cursor.style.top = cy + 'px';
+    const dip = [41.5, 44.0, 45.6].some(ct => Math.abs(t - ct) < 0.09) ? 0.82 : 1;
+    el.cursor.style.transform = 'scale(' + dip + ')';
+  }
+  rippleAt(el.rip1, t, 41.5, 960 + (690 - 960) * kf([[37.0, 1], [46.0, 1.05]])(t), 540 + (564 - 540) * kf([[37.0, 1], [46.0, 1.05]])(t));
+  rippleAt(el.rip2, t, 44.0, 960 + (785 - 960) * kf([[37.0, 1], [46.0, 1.05]])(t), 540 + (660 - 540) * kf([[37.0, 1], [46.0, 1.05]])(t));
+  rippleAt(el.rip3, t, 45.6, 960 + (817 - 960) * kf([[37.0, 1], [46.0, 1.05]])(t), 540 + (314 - 540) * kf([[37.0, 1], [46.0, 1.05]])(t));
+
+  /* CH5 KANBAN demo */
+  fade(el['L-kanban'], t, 46.0, 51.4);
+  pop(el.kbTitle, t, 46.3);
+  { const p = kbCardPos(t); el.kbCard.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)'; el.kbCard.style.opacity = t >= 47.9 ? 1 : 0; }
+  pop(el.demoChip, t, 47.0, 0.4);
+  el.demoChip.style.transform += ' scale(' + (1 + 0.03 * Math.sin(t * 4)).toFixed(3) + ')';
+  el.kbNote.style.opacity = seg(t, 48.4, 49.1).toFixed(3);
+  el.camKb.style.transform = 'scale(' + kf([[46.0, 1], [51.2, 1.04]])(t).toFixed(3) + ')';
+
+  /* CLOSER */
+  fade(el['L-close'], t, 51.2, 99);
+  el['L-close'].style.opacity = clamp(seg(t, 51.2, 51.9)).toFixed(3);
+  { const idx = Math.min(3, Math.max(0, Math.floor((t - 51.6) / 1.25)));
+    const u = seg(t, 51.6 + idx * 1.25, 51.6 + idx * 1.25 + 0.3);
+    el.rotWord.textContent = ROT[idx];
+    el.rotWord.style.opacity = clamp(u * 3).toFixed(3);
+    el.rotWord.style.transform = 'translateY(' + ((1 - easeOut(u)) * 16).toFixed(1) + 'px)';
+    el.rotWord.style.filter = 'blur(' + ((1 - u) * 6).toFixed(1) + 'px)';
+  }
+  { const u = seg(t, 54.4, 55.4); el.closeMark.style.opacity = clamp(u * 2).toFixed(3); el.closeMark.style.transform = 'scale(' + (0.92 + 0.08 * spring(u, 13, 0.8)).toFixed(3) + ')'; }
+  typeText(el.urlTxt, URLTXT, t, 55.3, 56.6);
+  blink(el.urlCaret, t, 55.3, 57.6);
+  { const u = seg(t, 56.2, 56.9); el.closeStar.style.opacity = u.toFixed(3); el.closeStar.style.transform = 'scale(' + (0.9 + 0.1 * spring(u, 14, 0.7)).toFixed(3) + ')'; }
+  el.closeSub.style.opacity = seg(t, 56.5, 57.2).toFixed(3);
+};
+
+/* ================= sonido (suave, 104 BPM) ================= */
+const BEAT = 60 / 104;
+function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+window.buildAudio = function (ctx) {
+  const dest = ctx.createGain(); dest.gain.value = 0.85; dest.connect(ctx.destination);
+  const sr = ctx.sampleRate;
+  const noiseBuf = ctx.createBuffer(1, sr * 2, sr);
+  { const d = noiseBuf.getChannelData(0); const r = (() => { let s = 99; return () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296); })(); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; }
+  function envGain(t0, a, peak, dec) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t0 + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + dec);
+    g.connect(dest); return g;
+  }
+  function tone(t0, f0, f1, type, peak, dec, a = 0.01) {
+    const o = ctx.createOscillator(); o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t0);
+    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t0 + dec * 0.8);
+    const g = envGain(t0, a, peak, dec);
+    o.connect(g); o.start(t0); o.stop(t0 + dec + a + 0.1);
+  }
+  function noise(t0, dur, peak, type, f0, f1, q = 1) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const flt = ctx.createBiquadFilter(); flt.type = type || 'bandpass'; flt.Q.value = q;
+    flt.frequency.setValueAtTime(f0 || 1000, t0);
+    if (f1) flt.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    const g = envGain(t0, 0.01, peak, dur);
+    s.connect(flt); flt.connect(g); s.start(t0, 0); s.stop(t0 + dur + 0.15);
+  }
+  // cama: progresión C–G–Am–F con plucks pentatónicos, kick suave desde 4s
+  const roots = [48, 43, 45, 41];
+  const penta = [0, 2, 4, 7, 9, 12];
+  for (let b = 0; b * BEAT < DUR - 0.2; b++) {
+    const t = b * BEAT;
+    const bar = Math.floor(b / 4) % 4;
+    const root = roots[bar];
+    const duck = t > 54 ? 0.5 : 1;
+    if (t > 4) tone(t, 110, 48, 'sine', 0.16 * duck, 0.14);
+    if (t > 7.5 && b % 2 === 1) noise(t + BEAT / 2, 0.04, 0.045 * duck, 'highpass', 6000);
+    [0, 0.5, 1, 1.5, 2, 3].forEach((off, i) => {
+      const f = mtof(root + 12 + penta[(b + i) % penta.length]);
+      tone(t + off * BEAT, f, f, 'triangle', (i % 2 === 0 ? 0.11 : 0.07) * duck, 0.5);
+    });
+  }
+  // ticks de tecleo
+  const typeWin = [[9.9, 11.7], [12.1, 15.4], [19.6, 21.2], [30.9, 32.3], [32.9, 36.2], [55.3, 56.6]];
+  for (const [a, b] of typeWin) for (let t = a; t < b; t += 0.075) tone(t, 1500, 1100, 'square', 0.022, 0.04, 0.003);
+  // clicks del cursor
+  for (const ct of [41.5, 44.0, 45.6]) { tone(ct, 1900, 1200, 'sine', 0.10, 0.07, 0.002); noise(ct, 0.05, 0.08, 'bandpass', 2400, null, 2); }
+  // ticks del swarm (pitch creciente) + ding kanban
+  [23.2, 24.6, 26.0, 26.4].forEach((ct, i) => { const f = [659, 740, 880, 1046][i]; tone(ct, f, f * 0.97, 'sine', 0.10, 0.22); });
+  tone(49.6, 1318, 1318, 'sine', 0.09, 0.5);
+  noise(42.0, 0.3, 0.05, 'bandpass', 500, 2400, 1.4);
+  tone(1.4, 880, 880, 'sine', 0.06, 0.8);
+  tone(54.5, 1174, 1174, 'sine', 0.10, 1.4);
+  tone(55.4, 1568, 1568, 'sine', 0.06, 1.0);
+};
+
+/* ================= preview ================= */
+const isRender = new URLSearchParams(location.search).has('render');
+const stage = $('stage');
+function fit() {
+  if (isRender) { stage.style.transform = 'none'; return; }
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = 'scale(' + s + ')';
+}
+addEventListener('resize', fit); fit();
+if (!isRender) {
+  const controls = $('controls'); controls.style.display = 'flex';
+  let buf = null, ac = null, src = null, startAt = 0, offset = 0, playing = false;
+  async function play() {
+    ac ??= new AudioContext();
+    if (!buf) {
+      const off = new OfflineAudioContext(2, Math.ceil(48000 * DUR), 48000);
+      await window.buildAudio(off); buf = await off.startRendering();
+    }
+    src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+    src.start(0, offset % DUR); startAt = ac.currentTime; playing = true;
+    $('playBtn').textContent = 'Pause';
+  }
+  function pause() { if (!playing) return; offset += ac.currentTime - startAt; src.stop(); playing = false; $('playBtn').textContent = 'Play'; }
+  const now = () => playing ? (offset + ac.currentTime - startAt) % DUR : offset;
+  $('playBtn').addEventListener('click', () => playing ? pause() : play());
+  $('scrub').addEventListener('input', e => { offset = +e.target.value; if (playing) { src.stop(); src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start(0, offset % DUR); startAt = ac.currentTime; } });
+  (function loop() {
+    const t = now();
+    window.seek(t);
+    if (playing) $('scrub').value = t;
+    $('timeLbl').textContent = t.toFixed(1) + 's';
+    requestAnimationFrame(loop);
+  })();
+} else {
+  window.seek(0);
+}
+</script>
+</body>
+</html>

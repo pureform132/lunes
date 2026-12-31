@@ -12,13 +12,17 @@
 > **Personal AI agent for Windows** with a retro-terminal TUI and a desktop app, multi-model routing (124 models, 4 providers), MCP tools, a swarm of up to 15 sub-agents, a Kanban board that actually executes tasks, and persistent memory. No local models to download — bring your own API key.
 
 <p align="center">
-  <img src="assets/lunes-demo.gif" alt="L.U.N.E.S. ejecutando una tarea en la TUI retro-terminal y en la app de escritorio pixel-art" width="100%">
+  <img src="assets/lunes-demo-completa.gif" alt="Demo completa de L.U.N.E.S.: la TUI con personalidad, el enjambre swarm, la memoria y el escritorio bonsái en uso" width="100%">
 </p>
 
 <p align="center">
-  <a href="assets/lunes-demo.mp4"><b>▶ Ver el video (MP4, 22 s, con sonido)</b></a>
-  — terminal retro, escritorio pixel-art y todo lo bueno… y el bonsái todavía verde.
+  <a href="assets/lunes-demo-completa.mp4"><b>▶ Ver la demo completa (MP4, 58 s, con sonido)</b></a>
+  — un usuario usando Lunes de verdad: TUI con personalidad, swarm, memoria, escritorio y Kanban (aún en demo).
+  <br>
+  <sub>Versión corta anterior (22 s, retro + pixel-art): <a href="assets/lunes-demo.mp4">lunes-demo.mp4</a></sub>
 </p>
+
+<p align="center"><b>⭐ Si te gusta, dale una estrella en GitHub</b> — ayuda a que más gente lo descubra.</p>
 
 ---
 
